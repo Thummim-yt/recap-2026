@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 스트리밍 연말 결산 리캡</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pretendard & Gowun Dodum / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-cream: #F9FBFD;
+      --sky-soft: #EBF4FC;
+      --sky-pastel: #D3E7F9;
+      --sky-accent: #74A9DF;
+      --sky-deep: #4A7FB5;
+      --text-main: #2C3E50;
+      --text-sub: #647B93;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-cream);
+      overflow: hidden;
+    }
+
+    /* 풀스크린 스크롤 스냅 컨테이너 */
+    .snap-container {
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      position: relative;
+    }
+
+    .snap-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .snap-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .snap-container::-webkit-scrollbar-thumb {
+      background: rgba(116, 169, 223, 0.35);
+      border-radius: 9999px;
+    }
+
+    .snap-section {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.25rem;
+      overflow: hidden;
+    }
+
+    /* 파스텔 배경 그라데이션 & 은은한 구름/눈꽃 패턴 */
+    .bg-pastel-hero {
+      background: radial-gradient(circle at 20% 20%, #FFFFFF 0%, #F2F8FE 45%, #E1EFFC 100%);
+    }
+    .bg-pastel-alt {
+      background: linear-gradient(180deg, #F7FBFF 0%, #EBF4FC 100%);
+    }
+    .bg-pastel-soft {
+      background: radial-gradient(circle at 80% 30%, #FFFFFF 0%, #F4F9FE 55%, #E6F1FC 100%);
+    }
+
+    /* 둥둥 떠다니는 애니메이션 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .flower-emblem {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+    .animate-bounce-soft {
+      animation: bounceSoft 2s infinite ease-in-out;
+    }
+
+    /* 배경 눈꽃 파티클 */
+    @keyframes snowDrift {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 0.25; }
+      50% { transform: translateY(12px) rotate(180deg); opacity: 0.65; }
+      100% { transform: translateY(-10px) rotate(360deg); opacity: 0.25; }
+    }
+    .bg-snowflake {
+      animation: snowDrift 8s ease-in-out infinite;
+    }
+
+    /* 섹션 진입 애니메이션 */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .snap-section.is-visible .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .delay-100 { transition-delay: 100ms; }
+    .delay-200 { transition-delay: 200ms; }
+    .delay-300 { transition-delay: 300ms; }
+    .delay-400 { transition-delay: 400ms; }
+    .delay-500 { transition-delay: 500ms; }
+
+    /* 스포일러 방지 블러 효과 */
+    .song-blur-content {
+      filter: blur(8px);
+      opacity: 0.45;
+      user-select: none;
+      transition: filter 0.55s ease, opacity 0.55s ease, transform 0.55s ease;
+    }
+    .song-card.revealed .song-blur-content {
+      filter: blur(0px);
+      opacity: 1;
+      user-select: auto;
+    }
+    .song-spoiler-overlay {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .song-card.revealed .song-spoiler-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    /* 글래스모피즘 파스텔 카드 */
+    .pastel-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(186, 216, 245, 0.65);
+      box-shadow: 0 12px 32px -8px rgba(116, 169, 223, 0.16);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       [데이터 설정 영역] 코딩 없이 아래 텍스트와 숫자만 수정해서 사용하세요!
+       ===================================================================== -->
+  <script>
+    const RECAP_DATA = {
+      year: "2026",
+      heroTitle: "우리들의 2026 RECAP",
+      heroSubtitle: "올 한 해, 우리가 함께 부르고 웃었던 소중한 기록들",
+      
+      // 2페이지: 1년 요약 숫자 (게임 수 반영)
+      overview: [
+        {
+          label: "총 함께한 방송 시간",
+          value: 842,
+          unit: "시간",
+          sub: "계절이 네 번 바뀌는 동안 이어진 이야기",
+          icon: "clock"
+        },
+        {
+          label: "플레이한 게임 수",
+          value: 42,
+          unit: "개",
+          sub: "명작 엔딩부터 눈물의 똥겜 탈출까지",
+          icon: "gamepad-2"
+        },
+        {
+          label: "함께 부른 노래",
+          value: 318,
+          unit: "곡",
+          sub: "새벽 감성 노래방부터 텐션 폭발 앵콜까지",
+          icon: "music"
+        }
+      ],
+
+      // 3페이지: 가장 많이 부른 노래 TOP 5 (클릭 시 블러 해제)
+      topSongs: [
+        {
+          rank: 1,
+          title: "첫눈처럼 너에게 가겠다",
+          artist: "에일리 (Ailee)",
+          count: 24,
+          note: "겨울마다 빠지지 않고 찾아온 올해의 시그니처 신청곡",
+          youtubeUrl: "https://www.youtube.com"
+        },
+        {
+          rank: 2,
+          title: "밤편지 (Through the Night)",
+          artist: "아이유 (IU)",
+          count: 19,
+          note: "잔잔한 새벽 방송 엔딩을 가장 많이 장식한 곡",
+          youtubeUrl: "https://www.youtube.com"
+        },
+        {
+          rank: 3,
+          title: "여우별",
+          artist: "어쿠스틱 콜라보",
+          count: 16,
+          note: "채팅창이 온통 파란 하트로 물들었던 레전드 라이브",
+          youtubeUrl: "https://www.youtube.com"
+        },
+        {
+          rank: 4,
+          title: "야상곡",
+          artist: "김윤아",
+          count: 14,
+          note: "고음 구간에서 전율이 돋았던 무반주 앵콜 화제의 곡",
+          youtubeUrl: "https://www.youtube.com"
+        },
+        {
+          rank: 5,
+          title: "사건의 지평선",
+          artist: "윤하 (YOUNHA)",
+          count: 12,
+          note: "텐션 끌어올릴 때마다 어김없이 등장한 떼창 필수곡",
+          youtubeUrl: "https://www.youtube.com"
+        }
+      ],
+
+      // 4페이지: 가장 길었던 방송 제목 단독 섹션
+      longestTitleStream: {
+        badge: "올해 가장 길었던 방송 제목",
+        title: "!굿즈 랭크가 싫어 하지만 해야해  랭크가 싫어 하지만 해야해 랭크가 싫어  하지만 해야해  랭크가 싫어 하지만 해야해  랭크가 싫어 하지만 해야해 ʚ💙ɞ",
+        charCount: "공백 포함 99자",
+        date: "2026. 11. 22",
+        comment: "제목에서부터 절절하게 느껴지는 랭크의 고통… 다섯 번의 외침이 담긴 올해의 최장 제목!"
+      },
+
+      // 5페이지: 가장 방송이 길었던 날 단독 섹션
+      longestStreamDay: {
+        badge: "올해 가장 방송이 길었던 날",
+        title: "삼국개전 론스타 의무병 이리온! (치지직제작지원) ʚ💙ɞ",
+        duration: "15시간 39분 07초",
+        highlightTag: "🏆 워독스(War Dogs) 대회 우승 달성",
+        date: "2026. 11. 18",
+        comment: "워독스 대회를 앞두고 일찍부터 연습에 몰입한 뒤, 본 대회까지 기세를 이어가 마침내 우승을 거머쥔 감동의 마라톤 방송!"
+      },
+
+      // 6페이지: 가장 짧게 플레이한 게임
+      shortestGame: {
+        badge: "가장 짧게 플레이한 게임",
+        title: "항아리 게임: 고난의 등반 (Getting Over It)",
+        duration: "단 11분 42초",
+        date: "2026. 04. 01",
+        comment: "태초마을 3연속 추락 직후 '오늘은 여기까지'를 외치며 쿨하게 삭제"
+      },
+
+      // 7페이지: 엔딩 메시지
+      endingTitle: "2026년도 함께해 주셔서 감사합니다",
+      endingMessage: "작은 눈꽃들이 모여 따뜻한 겨울 풍경을 만들듯, 여러분과 함께한 매 순간이 반짝이는 추억이 되었습니다. 다가오는 새해에도 변함없이 좋은 노래와 즐거운 방송으로 인사드릴게요!"
+    };
+  </script>
+
+  <!-- 우측 네비게이션 도트 -->
+  <nav aria-label="섹션 이동" class="fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-3">
+    <button onclick="scrollToSection(0)" class="nav-dot w-3 h-3 rounded-full bg-[#74A9DF] transition-all duration-300 ring-4 ring-[#74A9DF]/25" title="대문"></button>
+    <button onclick="scrollToSection(1)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="한눈에 보기"></button>
+    <button onclick="scrollToSection(2)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="노래 TOP 5"></button>
+    <button onclick="scrollToSection(3)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 길었던 방송 제목"></button>
+    <button onclick="scrollToSection(4)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 방송이 길었던 날"></button>
+    <button onclick="scrollToSection(5)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 짧았던 게임"></button>
+    <button onclick="scrollToSection(6)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="마무리"></button>
+  </nav>
+
+  <!-- 메인 스크롤 컨테이너 -->
+  <main id="snapContainer" class="snap-container">
+
+    <!-- =====================================================================
+         SECTION 1: 대문 (Hero Section + 눈꽃 5잎 엠블럼)
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-hero" data-index="0">
+      <!-- 은은한 배경 눈꽃 장식 -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <i data-lucide="snowflake" class="bg-snowflake absolute top-[14%] left-[12%] w-7 h-7 text-[#9CC5EE]/50"></i>
+        <i data-lucide="snowflake" class="bg-snowflake absolute top-[22%] right-[16%] w-9 h-9 text-[#8AB9EA]/45" style="animation-delay: 1.5s;"></i>
+        <i data-lucide="snowflake" class="bg-snowflake absolute bottom-[24%] left-[18%] w-6 h-6 text-[#9CC5EE]/40" style="animation-delay: 3s;"></i>
+        <i data-lucide="snowflake" class="bg-snowflake absolute bottom-[18%] right-[14%] w-8 h-8 text-[#8AB9EA]/50" style="animation-delay: 2.2s;"></i>
+      </div>
+
+      <div class="max-w-2xl w-full flex flex-col items-center text-center gap-5 sm:gap-6 z-10">
+        <!-- 연도 뱃지 -->
+        <div class="reveal-item inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-[#C6DFF7] shadow-sm text-xs sm:text-sm font-extrabold tracking-widest text-[#5C95CE]">
+          <i data-lucide="snowflake" class="w-3.5 h-3.5"></i>
+          <span>2026 YEAR IN REVIEW</span>
+        </div>
+
+        <!-- 타이틀 -->
+        <h1 id="heroTitleEl" class="reveal-item delay-100 text-3xl sm:text-5xl md:text-6xl font-black text-[#2D4561] tracking-tight drop-shadow-sm">
+          우리들의 2026 RECAP
+        </h1>
+
+        <!-- 대문 중앙 5잎 라벤더-스카이블루 눈꽃 엠블럼 -->
+        <div class="reveal-item delay-200 flower-emblem my-1 relative flex items-center justify-center">
+          <svg viewBox="0 0 260 260" class="w-48 h-48 sm:w-60 sm:h-60 drop-shadow-[0_14px_24px_rgba(122,158,214,0.32)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- 라벤더-하늘빛 부드러운 그라데이션 -->
+              <linearGradient id="petalGrad" x1="35" y1="25" x2="225" y2="235" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#A7C4F2"/>
+                <stop offset="52%" stop-color="#90B0E8"/>
+                <stop offset="100%" stop-color="#7B9CE0"/>
+              </linearGradient>
+              <!-- 입체 하얀 테두리 하이라이트 -->
+              <linearGradient id="rimHighlight" x1="40" y1="20" x2="210" y2="240" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                <stop offset="50%" stop-color="#E4F1FF" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+              </linearGradient>
+              <!-- 눈꽃 결정 입체 그림자 -->
+              <filter id="snowGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5E81C4" flood-opacity="0.35"/>
+              </filter>
+            </defs>
+
+            <!-- 통통하고 둥근 5잎 꽃 외형 (살짝 기울어진 자연스러운 각도) -->
+            <g transform="rotate(8 130 130)">
+              <!-- 꽃잎 5장 통합 실루엣 -->
+              <path d="
+                M 130 22
+                C 155 22, 173 46, 169 78
+                C 199 68, 228 79, 235 103
+                C 242 127, 224 152, 193 158
+                C 212 183, 210 214, 189 229
+                C 168 244, 139 235, 124 207
+                C 109 235, 80 244, 59 229
+                C 38 214, 36 183, 55 158
+                C 24 152, 6 127, 13 103
+                C 20 79, 49 68, 79 78
+                C 75 46, 93 22, 130 22 Z"
+                fill="url(#petalGrad)"
+                stroke="url(#rimHighlight)"
+                stroke-width="4.5"
+                stroke-linejoin="round"
+              />
+
+              <!-- 꽃잎 안쪽 은은한 빛 반사 테두리 -->
+              <path d="
+                M 130 28
+                C 151 28, 167 49, 163 79
+                C 191 70, 219 80, 226 102
+                C 232 124, 216 147, 187 153
+                C 205 177, 203 206, 184 220
+                C 164 234, 137 226, 124 200
+                C 111 226, 84 234, 64 220
+                C 45 206, 43 177, 61 153
+                C 32 147, 16 124, 22 102
+                C 29 80, 57 70, 85 79
+                C 81 49, 97 28, 130 28 Z"
+                stroke="#FFFFFF"
+                stroke-opacity="0.45"
+                stroke-width="1.5"
+              />
+
+              <!-- 중앙 도톰한 6갈래 눈꽃 결정 -->
+              <g filter="url(#snowGlow)" transform="translate(127, 130)">
+                <!-- 6방향 메인 가지 & V자 곁가지 -->
+                <g stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- 0도 (위) -->
+                  <line x1="0" y1="-13" x2="0" y2="-45"/>
+                  <polyline points="-12,-33 0,-23 12,-33"/>
+                  <!-- 60도 -->
+                  <g transform="rotate(60)">
+                    <line x1="0" y1="-13" x2="0" y2="-45"/>
+                    <polyline points="-12,-33 0,-23 12,-33"/>
+                  </g>
+                  <!-- 120도 -->
+                  <g transform="rotate(120)">
+                    <line x1="0" y1="-13" x2="0" y2="-45"/>
+                    <polyline points="-12,-33 0,-23 12,-33"/>
+                  </g>
+                  <!-- 180도 -->
+                  <g transform="rotate(180)">
+                    <line x1="0" y1="-13" x2="0" y2="-45"/>
+                    <polyline points="-12,-33 0,-23 12,-33"/>
+                  </g>
+                  <!-- 240도 -->
+                  <g transform="rotate(240)">
+                    <line x1="0" y1="-13" x2="0" y2="-45"/>
+                    <polyline points="-12,-33 0,-23 12,-33"/>
+                  </g>
+                  <!-- 300도 -->
+                  <g transform="rotate(300)">
+                    <line x1="0" y1="-13" x2="0" y2="-45"/>
+                    <polyline points="-12,-33 0,-23 12,-33"/>
+                  </g>
+                </g>
+                <!-- 중앙 둥근 고리 -->
+                <circle cx="0" cy="0" r="11.5" stroke="#FFFFFF" stroke-width="7.5" fill="none"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 서브 타이틀 -->
+        <p id="heroSubEl" class="reveal-item delay-300 text-sm sm:text-lg font-medium text-[#5C7691] max-w-md leading-relaxed">
+          올 한 해, 우리가 함께 부르고 웃었던 소중한 기록들
+        </p>
+
+        <!-- 스크롤 유도 버튼 -->
+        <button onclick="scrollToSection(1)" class="reveal-item delay-400 mt-2 flex flex-col items-center gap-1.5 text-xs sm:text-sm font-bold text-[#689FD6] hover:text-[#447BB3] transition-colors cursor-pointer">
+          <span>아래로 스크롤해서 기록 확인하기</span>
+          <div class="w-8 h-8 rounded-full bg-white/90 border border-[#C6DFF7] shadow-sm flex items-center justify-center animate-bounce-soft">
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: 한눈에 보는 2026 (Overview Stats)
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-alt" data-index="1">
+      <div class="max-w-4xl w-full flex flex-col items-center gap-6 sm:gap-10">
+        <div class="text-center space-y-2 reveal-item">
+          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">01 · OVERVIEW</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">숫자로 돌아보는 우리의 1년</h2>
+          <p class="text-xs sm:text-base text-[#647B93]">차곡차곡 쌓인 시간과 플레이의 발자취</p>
+        </div>
+
+        <div id="statsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 w-full">
+          <!-- JS로 렌더링 -->
+        </div>
+
+        <button onclick="scrollToSection(2)" class="reveal-item delay-400 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors cursor-pointer">
+          <span>가장 많이 부른 노래 TOP 5 보러가기</span>
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: 가장 많이 부른 노래 TOP 5 (클릭 시 블러 해제)
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-soft" data-index="2">
+      <div class="max-w-3xl w-full flex flex-col items-center gap-5 sm:gap-6">
+        <div class="w-full flex flex-col sm:flex-row sm:items-end justify-between gap-3 reveal-item">
+          <div class="text-center sm:text-left space-y-1">
+            <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">02 · TOP 5 SONGS</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#2D4561]">가장 많이 부른 노래 TOP 5</h2>
+            <p class="text-xs sm:text-sm text-[#647B93]">카드를 하나씩 클릭해서 베일에 싸인 순위를 공개해 보세요!</p>
+          </div>
+
+          <button id="revealAllBtn" onclick="revealAllSongs()" class="self-center sm:self-end inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#EBF4FC] text-[#4C82B8] border border-[#C3DCF5] text-xs font-bold shadow-sm transition-colors cursor-pointer">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            <span>모두 공개하기</span>
+          </button>
+        </div>
+
+        <div id="topSongsList" class="w-full flex flex-col gap-2.5 sm:gap-3">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: 가장 길었던 방송 제목 (단독 페이지)
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-alt" data-index="3">
+      <div class="max-w-3xl w-full flex flex-col items-center gap-6 sm:gap-8">
+        <div class="text-center space-y-2 reveal-item">
+          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">03 · LONGEST TITLE</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">가장 길었던 방송 제목</h2>
+          <p class="text-xs sm:text-base text-[#647B93]">제목 한 줄에 진심을 꾹꾹 눌러 담았던 전설의 기록</p>
+        </div>
+
+        <div id="longestTitleCard" class="w-full">
+          <!-- JS로 렌더링 -->
+        </div>
+
+        <button onclick="scrollToSection(4)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors">
+          <span>가장 방송이 길었던 날 보러가기</span>
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: 가장 방송이 길었던 날 (단독 페이지)
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-soft" data-index="4">
+      <div class="max-w-3xl w-full flex flex-col items-center gap-6 sm:gap-8">
+        <div class="text-center space-y-2 reveal-item">
+          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">04 · LONGEST STREAM DAY</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">가장 방송이 길었던 날</h2>
+          <p class="text-xs sm:text-base text-[#647B93]">아침부터 밤까지, 우승을 향해 멈추지 않았던 열정의 기록</p>
+        </div>
+
+        <div id="longestStreamDayCard" class="w-full">
+          <!-- JS로 렌더링 -->
+        </div>
+
+        <button onclick="scrollToSection(5)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors">
+          <span>반대로 가장 짧았던 게임 기록 보러가기</span>
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: 가장 짧게 플레이한 게임
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-alt" data-index="5">
+      <div class="max-w-3xl w-full flex flex-col items-center gap-6 sm:gap-8">
+        <div class="text-center space-y-2 reveal-item">
+          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">05 · SHORTEST GAME</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">가장 짧게 플레이한 게임</h2>
+          <p class="text-xs sm:text-base text-[#647B93]">눈 깜짝할 사이에 엔딩(?)을 맞이한 전광석화의 순간</p>
+        </div>
+
+        <div id="shortestGameCard" class="w-full">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 7: 엔딩 크레딧 & 공유하기
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-hero" data-index="6">
+      <div class="max-w-xl w-full text-center flex flex-col items-center gap-6">
+        <div class="reveal-item w-16 h-16 rounded-3xl bg-white border border-[#C6DFF7] shadow-md flex items-center justify-center text-[#689FD6]">
+          <i data-lucide="sparkles" class="w-8 h-8"></i>
+        </div>
+
+        <div class="reveal-item delay-100 space-y-3">
+          <span class="text-xs font-bold tracking-widest text-[#689FD6] uppercase">THANK YOU</span>
+          <h2 id="endingTitleEl" class="text-2xl sm:text-4xl font-extrabold text-[#2D4561] leading-snug">
+            2026년도 함께해 주셔서 감사합니다
+          </h2>
+          <p id="endingMessageEl" class="text-sm sm:text-base text-[#5C7691] leading-relaxed pastel-card p-5 sm:p-6 rounded-2xl">
+            작은 눈꽃들이 모여 따뜻한 겨울 풍경을 만들듯, 여러분과 함께한 매 순간이 반짝이는 추억이 되었습니다.
+          </p>
+        </div>
+
+        <div class="reveal-item delay-200 flex flex-wrap items-center justify-center gap-3 w-full">
+          <button onclick="copyShareLink()" class="px-5 py-3 rounded-2xl bg-[#6EA4DC] hover:bg-[#5890CA] text-white font-bold text-sm shadow-md shadow-[#6EA4DC]/25 transition-all flex items-center gap-2 cursor-pointer">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>리캡 링크 복사하기</span>
+          </button>
+          <button onclick="scrollToSection(0)" class="px-5 py-3 rounded-2xl bg-white hover:bg-[#EBF4FC] text-[#4C82B8] border border-[#C3DCF5] font-bold text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>처음으로 돌아가기</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 커스텀 토스트 메시지 박스 (alert 대신 사용) -->
+  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#2D4561] text-white text-xs sm:text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#8EC5FC]"></i>
+    <span id="toastText">클립보드에 링크가 복사되었습니다!</span>
+  </div>
+
+  <script>
+    // 1. 초기 데이터 바인딩
+    function renderContent() {
+      document.getElementById('heroTitleEl').textContent = RECAP_DATA.heroTitle;
+      document.getElementById('heroSubEl').textContent = RECAP_DATA.heroSubtitle;
+      document.getElementById('endingTitleEl').textContent = RECAP_DATA.endingTitle;
+      document.getElementById('endingMessageEl').textContent = RECAP_DATA.endingMessage;
+
+      // 2페이지 요약 통계 카드 렌더링
+      const statsGrid = document.getElementById('statsGrid');
+      statsGrid.innerHTML = RECAP_DATA.overview.map((item, idx) => `
+        <div class="reveal-item delay-${(idx + 1) * 100} pastel-card rounded-3xl p-6 sm:p-7 flex flex-col items-center text-center gap-3 hover:-translate-y-1 transition-transform duration-300">
+          <div class="w-12 h-12 rounded-2xl bg-[#EBF4FC] text-[#5C95CE] flex items-center justify-center mb-1">
+            <i data-lucide="${item.icon}" class="w-6 h-6"></i>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-[#647B93]">${item.label}</span>
+          <div class="flex items-baseline justify-center gap-1">
+            <span class="count-up text-4xl sm:text-5xl font-black text-[#2D4561]" data-target="${item.value}">0</span>
+            <span class="text-lg sm:text-xl font-bold text-[#689FD6]">${item.unit}</span>
+          </div>
+          <p class="text-xs text-[#7B91A8] leading-relaxed">${item.sub}</p>
+        </div>
+      `).join('');
+
+      // 3페이지 TOP 5 노래 리스트 렌더링 (초기 블러 상태)
+      const topSongsList = document.getElementById('topSongsList');
+      topSongsList.innerHTML = RECAP_DATA.topSongs.map((song, idx) => {
+        const isFirst = song.rank === 1;
+        return `
+          <div onclick="revealSong(this)" class="song-card reveal-item delay-${(idx + 1) * 100} relative pastel-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-[#8ABCEB] transition-all overflow-hidden group">
+            
+            <!-- 스포일러 가림막 오버레이 -->
+            <div class="song-spoiler-overlay absolute inset-0 z-10 bg-white/60 backdrop-blur-[2px] flex items-center justify-center gap-2 px-4">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ${isFirst ? 'bg-[#6EA4DC] text-white shadow-sm' : 'bg-[#EBF4FC] text-[#4C82B8] border border-[#C5DFF7]'} text-xs sm:text-sm font-bold group-hover:scale-105 transition-transform">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>클릭해서 ${song.rank}위 확인하기</span>
+              </span>
+            </div>
+
+            <!-- 실제 노래 정보 (초기 블러 처리) -->
+            <div class="song-blur-content flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex-shrink-0 flex items-center justify-center font-black text-base sm:text-lg ${isFirst ? 'bg-[#6EA4DC] text-white shadow-sm' : 'bg-[#EBF4FC] text-[#588EC4]'}">
+                  ${song.rank}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-extrabold text-sm sm:text-base text-[#2D4561] truncate">${song.title}</h3>
+                    <span class="text-xs text-[#7B91A8] font-medium flex-shrink-0">${song.artist}</span>
+                  </div>
+                  <p class="text-xs text-[#647B93] truncate mt-0.5">${song.note}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-[#F0F7FE] text-[#4B82B8] font-extrabold text-xs sm:text-sm">
+                  ${song.count}회
+                </span>
+                <a href="${song.youtubeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="w-8 h-8 rounded-full bg-[#EBF4FC] hover:bg-[#6EA4DC] text-[#588EC4] hover:text-white flex items-center justify-center transition-colors" title="유튜브에서 듣기">
+                  <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+
+      // 4페이지: 가장 길었던 방송 제목 단독 카드 렌더링
+      const longestTitleCard = document.getElementById('longestTitleCard');
+      const longT = RECAP_DATA.longestTitleStream;
+
+      longestTitleCard.innerHTML = `
+        <div class="reveal-item delay-100 pastel-card rounded-3xl p-6 sm:p-9 flex flex-col items-center text-center gap-5">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E5F1FC] text-[#4B82B8] text-xs sm:text-sm font-bold">
+              <i data-lucide="type" class="w-4 h-4"></i>
+              ${longT.badge}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/80 border border-[#D7E8F9] text-xs font-semibold text-[#7B91A8]">
+              ${longT.date}
+            </span>
+          </div>
+
+          <div class="w-full py-5 px-4 sm:px-7 rounded-2xl bg-[#F4F9FE]/90 border border-[#D4E6F9] shadow-inner">
+            <span class="block text-[11px] font-bold tracking-wider text-[#7CA7D4] uppercase mb-2">BROADCAST TITLE</span>
+            <h3 class="text-lg sm:text-2xl font-black text-[#2D4561] leading-relaxed break-keep">
+              “${longT.title}”
+            </h3>
+          </div>
+
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-xs font-bold text-[#647B93]">제목 길이 기록</span>
+            <span class="text-3xl sm:text-5xl font-black text-[#558EC7] tracking-tight">${longT.charCount}</span>
+          </div>
+
+          <p class="w-full text-xs sm:text-sm text-[#647B93] border-t border-[#E6F0FA] pt-4 leading-relaxed">
+            ${longT.comment}
+          </p>
+        </div>
+      `;
+
+      // 5페이지: 가장 방송이 길었던 날 단독 카드 렌더링
+      const longestStreamDayCard = document.getElementById('longestStreamDayCard');
+      const longDay = RECAP_DATA.longestStreamDay;
+
+      longestStreamDayCard.innerHTML = `
+        <div class="reveal-item delay-100 pastel-card rounded-3xl p-6 sm:p-9 flex flex-col items-center text-center gap-5">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E5F1FC] text-[#4B82B8] text-xs sm:text-sm font-bold">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+              ${longDay.badge}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/80 border border-[#D7E8F9] text-xs font-semibold text-[#7B91A8]">
+              ${longDay.date}
+            </span>
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-black text-[#2D4561] leading-snug break-keep">
+            ${longDay.title}
+          </h3>
+
+          <div class="flex flex-col items-center gap-1 py-3 px-6 sm:px-8 rounded-2xl bg-[#F4F9FE] border border-[#D4E6F9] shadow-inner">
+            <span class="text-xs font-bold text-[#647B93]">총 방송 진행 시간</span>
+            <span class="text-3xl sm:text-5xl font-black text-[#558EC7] tracking-tight">${longDay.duration}</span>
+          </div>
+
+          <div class="inline-flex items-center gap-2 py-2 px-4 sm:px-5 rounded-full bg-gradient-to-r from-[#EBF4FC] to-[#E1EFFC] border border-[#C6DFF7] shadow-sm">
+            <i data-lucide="trophy" class="w-4 h-4 text-[#558EC7]"></i>
+            <span class="text-xs sm:text-sm font-black text-[#3B71A8]">${longDay.highlightTag.replace('🏆 ', '')}</span>
+          </div>
+
+          <p class="w-full text-xs sm:text-sm text-[#647B93] border-t border-[#E6F0FA] pt-4 leading-relaxed break-keep">
+            “${longDay.comment}”
+          </p>
+        </div>
+      `;
+
+      // 6페이지: 가장 짧게 플레이한 게임 카드 렌더링
+      const shortestGameCard = document.getElementById('shortestGameCard');
+      const shortG = RECAP_DATA.shortestGame;
+
+      shortestGameCard.innerHTML = `
+        <div class="reveal-item delay-100 pastel-card rounded-3xl p-6 sm:p-9 flex flex-col items-center text-center gap-5">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EEF4FB] text-[#5C7FA8] text-xs sm:text-sm font-bold">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              ${shortG.badge}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/80 border border-[#D7E8F9] text-xs font-semibold text-[#7B91A8]">
+              ${shortG.date}
+            </span>
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-extrabold text-[#2D4561] leading-snug">
+            ${shortG.title}
+          </h3>
+
+          <div class="py-2.5 px-6 rounded-2xl bg-[#F4F9FE] border border-[#D7E8F9]">
+            <span class="text-3xl sm:text-4xl font-black text-[#558EC7]">${shortG.duration}</span>
+          </div>
+
+          <p class="w-full text-xs sm:text-sm text-[#647B93] border-t border-[#E6F0FA] pt-4 leading-relaxed">
+            “${shortG.comment}”
+          </p>
+        </div>
+      `;
+
+      // Lucide 아이콘 초기화
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // 2. 개별 노래 카드 블러 해제
+    function revealSong(cardEl) {
+      if (!cardEl.classList.contains('revealed')) {
+        cardEl.classList.add('revealed');
+        checkAllRevealed();
+      }
+    }
+
+    // 모든 노래 카드 한 번에 공개
+    function revealAllSongs() {
+      const cards = document.querySelectorAll('.song-card');
+      cards.forEach((card, i) => {
+        setTimeout(() => {
+          card.classList.add('revealed');
+        }, i * 90);
+      });
+      const btn = document.getElementById('revealAllBtn');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>전체 공개 완료</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function checkAllRevealed() {
+      const total = document.querySelectorAll('.song-card').length;
+      const revealed = document.querySelectorAll('.song-card.revealed').length;
+      if (total > 0 && total === revealed) {
+        const btn = document.getElementById('revealAllBtn');
+        if (btn) {
+          btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>전체 공개 완료</span>`;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    }
+
+    // 3. 숫자 카운트업 애니메이션
+    let statsAnimated = false;
+    function animateCountUps() {
+      if (statsAnimated) return;
+      statsAnimated = true;
+      const counters = document.querySelectorAll('.count-up');
+      counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'), 10);
+        const duration = 1400;
+        const startTime = performance.now();
+
+        function update(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          // easeOutQuart
+          const ease = 1 - Math.pow(1 - progress, 4);
+          const currentVal = Math.floor(ease * target);
+          counter.textContent = currentVal.toLocaleString();
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          } else {
+            counter.textContent = target.toLocaleString();
+          }
+        }
+        requestAnimationFrame(update);
+      });
+    }
+
+    // 4. 섹션 스크롤 이동 및 네비게이션 도트 동기화
+    const sections = document.querySelectorAll('.snap-section');
+    const navDots = document.querySelectorAll('.nav-dot');
+
+    function scrollToSection(index) {
+      if (sections[index]) {
+        sections[index].scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function initScrollObserver() {
+      const container = document.getElementById('snapContainer');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            const idx = parseInt(entry.target.getAttribute('data-index'), 10);
+
+            // 네비게이션 도트 활성화 표시
+            navDots.forEach((dot, dIdx) => {
+              if (dIdx === idx) {
+                dot.className = 'nav-dot w-3 h-3 rounded-full bg-[#74A9DF] transition-all duration-300 ring-4 ring-[#74A9DF]/25';
+              } else {
+                dot.className = 'nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300';
+              }
+            });
+
+            // 2번째 섹션 도달 시 카운트업 실행
+            if (idx === 1) {
+              animateCountUps();
+            }
+          }
+        });
+      }, {
+        root: container,
+        threshold: 0.45
+      });
+
+      sections.forEach(sec => observer.observe(sec));
+    }
+
+    // 5. 공유 링크 복사 (iFrame 호환 execCommand 사용)
+    function copyShareLink() {
+      const dummyInput = document.createElement('input');
+      dummyInput.value = window.location.href;
+      document.body.appendChild(dummyInput);
+      dummyInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('리캡 페이지 주소가 복사되었습니다!');
+      } catch (e) {
+        showToast('주소 복사에 실패했습니다.');
+      }
+      document.body.removeChild(dummyInput);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBox');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    // 페이지 로드 시 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      renderContent();
+      initScrollObserver();
+    });
+  </script>
+</body>
+</html>
