@@ -258,7 +258,16 @@
         comment: "워독스 대회를 앞두고 일찍부터 연습에 몰입한 뒤, 본 대회까지 기세를 이어가 마침내 우승을 거머쥔 감동의 마라톤 방송!"
       },
 
-      // 6페이지: 가장 짧게 플레이한 게임
+      // 6페이지: 가장 방송이 길었던 날 관련 치지직 클립
+      longestDayClip: {
+        badge: "그날의 레전드 클립",
+        title: "2026. 11. 18 워독스 대장정 하이라이트",
+        embedUrl: "https://chzzk.naver.com/embed/clip/HivmS3KztW",
+        originalUrl: "https://chzzk.naver.com/clips/HivmS3KztW",
+        caption: "15시간 39분 07초의 대장정 속에서 탄생한 짜릿한 순간을 다시 만나보세요!"
+      },
+
+      // 7페이지: 가장 짧게 플레이한 게임
       shortestGame: {
         badge: "가장 짧게 플레이한 게임",
         title: "항아리 게임: 고난의 등반 (Getting Over It)",
@@ -280,8 +289,9 @@
     <button onclick="scrollToSection(2)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="노래 TOP 5"></button>
     <button onclick="scrollToSection(3)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 길었던 방송 제목"></button>
     <button onclick="scrollToSection(4)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 방송이 길었던 날"></button>
-    <button onclick="scrollToSection(5)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 짧았던 게임"></button>
-    <button onclick="scrollToSection(6)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="마무리"></button>
+    <button onclick="scrollToSection(5)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="그날의 하이라이트 클립"></button>
+    <button onclick="scrollToSection(6)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 짧았던 게임"></button>
+    <button onclick="scrollToSection(7)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="마무리"></button>
   </nav>
 
   <!-- 메인 스크롤 컨테이너 -->
@@ -511,6 +521,28 @@
         </div>
 
         <button onclick="scrollToSection(5)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors">
+          <span>그날의 하이라이트 클립 보러가기</span>
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: 가장 방송이 길었던 날 관련 치지직 클립
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-alt" data-index="5">
+      <div class="max-w-3xl w-full flex flex-col items-center gap-5 sm:gap-6">
+        <div class="text-center space-y-1.5 reveal-item">
+          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">05 · HIGHLIGHT CLIP</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">그날의 하이라이트 클립</h2>
+          <p class="text-xs sm:text-base text-[#647B93]">15시간 39분 07초의 대장정 속에서 탄생한 명장면</p>
+        </div>
+
+        <div id="longestDayClipCard" class="w-full">
+          <!-- JS로 렌더링 -->
+        </div>
+
+        <button onclick="scrollToSection(6)" class="reveal-item delay-300 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors">
           <span>반대로 가장 짧았던 게임 기록 보러가기</span>
           <i data-lucide="arrow-down" class="w-4 h-4"></i>
         </button>
@@ -518,12 +550,12 @@
     </section>
 
     <!-- =====================================================================
-         SECTION 6: 가장 짧게 플레이한 게임
+         SECTION 7: 가장 짧게 플레이한 게임
          ===================================================================== -->
-    <section class="snap-section bg-pastel-alt" data-index="5">
+    <section class="snap-section bg-pastel-soft" data-index="6">
       <div class="max-w-3xl w-full flex flex-col items-center gap-6 sm:gap-8">
         <div class="text-center space-y-2 reveal-item">
-          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">05 · SHORTEST GAME</span>
+          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">06 · SHORTEST GAME</span>
           <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">가장 짧게 플레이한 게임</h2>
           <p class="text-xs sm:text-base text-[#647B93]">눈 깜짝할 사이에 엔딩(?)을 맞이한 전광석화의 순간</p>
         </div>
@@ -535,9 +567,9 @@
     </section>
 
     <!-- =====================================================================
-         SECTION 7: 엔딩 크레딧 & 공유하기
+         SECTION 8: 엔딩 크레딧 & 공유하기
          ===================================================================== -->
-    <section class="snap-section bg-pastel-hero" data-index="6">
+    <section class="snap-section bg-pastel-hero" data-index="7">
       <div class="max-w-xl w-full text-center flex flex-col items-center gap-6">
         <div class="reveal-item w-16 h-16 rounded-3xl bg-white border border-[#C6DFF7] shadow-md flex items-center justify-center text-[#689FD6]">
           <i data-lucide="sparkles" class="w-8 h-8"></i>
@@ -712,7 +744,42 @@
         </div>
       `;
 
-      // 6페이지: 가장 짧게 플레이한 게임 카드 렌더링
+      // 6페이지: 가장 방송이 길었던 날 관련 치지직 클립 카드 렌더링
+      const longestDayClipCard = document.getElementById('longestDayClipCard');
+      const clipData = RECAP_DATA.longestDayClip;
+
+      longestDayClipCard.innerHTML = `
+        <div class="reveal-item delay-100 pastel-card rounded-3xl p-4 sm:p-6 flex flex-col items-center gap-4">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 px-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F1FC] text-[#4B82B8] text-xs font-bold">
+              <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
+              ${clipData.badge}
+            </span>
+            <a href="${clipData.originalUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-[#5C95CE] hover:text-[#3B71A8] transition-colors">
+              <span>치지직에서 원본 보기</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <!-- 반응형 16:9 치지직 임베드 플레이어 -->
+          <div class="w-full aspect-video rounded-2xl overflow-hidden bg-[#14171A] border border-[#C6DFF7] shadow-md">
+            <iframe
+              class="w-full h-full"
+              title="CHZZK Player"
+              src="${clipData.embedUrl}"
+              frameborder="0"
+              allow="autoplay; clipboard-write; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+
+          <p class="text-xs sm:text-sm text-[#647B93] text-center leading-relaxed">
+            ${clipData.caption}
+          </p>
+        </div>
+      `;
+
+      // 7페이지: 가장 짧게 플레이한 게임 카드 렌더링
       const shortestGameCard = document.getElementById('shortestGameCard');
       const shortG = RECAP_DATA.shortestGame;
 
