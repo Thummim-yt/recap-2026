@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>2026 스트리밍 연말 결산 리캡</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Pretendard & Gowun Dodum / Inter -->
+  <!-- Google Fonts: Gowun Dodum, Inter, Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -18,6 +18,7 @@
       --bg-cream: #F9FBFD;
       --sky-soft: #EBF4FC;
       --sky-pastel: #D3E7F9;
+      --lavender-soft: #EFEAFE;
       --sky-accent: #74A9DF;
       --sky-deep: #4A7FB5;
       --text-main: #2C3E50;
@@ -28,6 +29,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -36,6 +38,7 @@
       color: var(--text-main);
       background-color: var(--bg-cream);
       overflow: hidden;
+      user-select: none;
     }
 
     /* 풀스크린 스크롤 스냅 컨테이너 */
@@ -74,7 +77,7 @@
       overflow: hidden;
     }
 
-    /* 파스텔 배경 그라데이션 & 은은한 구름/눈꽃 패턴 */
+    /* 파스텔 배경 그라데이션 */
     .bg-pastel-hero {
       background: radial-gradient(circle at 20% 20%, #FFFFFF 0%, #F2F8FE 45%, #E1EFFC 100%);
     }
@@ -85,12 +88,27 @@
       background: radial-gradient(circle at 80% 30%, #FFFFFF 0%, #F4F9FE 55%, #E6F1FC 100%);
     }
 
+    /* 마지막 타임라인 눈꽃 스테이지 배경 */
+    .timeline-extended-section {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 84% 78%, rgba(224, 214, 252, 0.72) 0%, transparent 48%),
+        linear-gradient(180deg, #E8F3FC 0%, #D9EBF9 38%, #D6E4FA 72%, #E3DCFA 100%);
+    }
+
     /* 둥둥 떠다니는 애니메이션 */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-10px) rotate(2deg); }
     }
-    .flower-emblem {
+    .flower-emblem, .animate-float-slow {
       animation: floatSlow 5.5s ease-in-out infinite;
     }
 
@@ -118,7 +136,8 @@
       transform: translateY(24px);
       transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .snap-section.is-visible .reveal-item {
+    .snap-section.is-visible .reveal-item,
+    .timeline-extended-section.is-visible .reveal-item {
       opacity: 1;
       transform: translateY(0);
     }
@@ -157,20 +176,44 @@
       border: 1.5px solid rgba(186, 216, 245, 0.65);
       box-shadow: 0 12px 32px -8px rgba(116, 169, 223, 0.16);
     }
+
+    /* 인화 사진 / 폴라로이드 프레임 */
+    .photo-print-frame {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFCFF 100%);
+      border: 1px solid rgba(198, 223, 247, 0.95);
+      box-shadow:
+        0 24px 48px -12px rgba(45, 69, 97, 0.28),
+        0 10px 22px -6px rgba(116, 169, 223, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .masking-tape {
+      background: linear-gradient(90deg, rgba(185, 216, 248, 0.82), rgba(215, 206, 250, 0.82));
+      backdrop-filter: blur(2px);
+    }
+
+    /* 폴라로이드 카드 전환 애니메이션 */
+    .polaroid-stack-card {
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.38s ease,
+        box-shadow 0.45s ease;
+      will-change: transform, opacity;
+    }
   </style>
 </head>
 <body>
 
   <!-- =====================================================================
-       [데이터 설정 영역] 코딩 없이 아래 텍스트와 숫자만 수정해서 사용하세요!
+       [데이터 설정 영역] 코딩 없이 아래 텍스트, 숫자, 사진 경로만 수정해서 사용하세요!
        ===================================================================== -->
   <script>
     const RECAP_DATA = {
       year: "2026",
       heroTitle: "우리들의 2026 RECAP",
       heroSubtitle: "올 한 해, 우리가 함께 부르고 웃었던 소중한 기록들",
-      
-      // 2페이지: 1년 요약 숫자 (게임 수 반영)
+
+      // 2페이지: 1년 요약 숫자
       overview: [
         {
           label: "총 함께한 방송 시간",
@@ -258,16 +301,7 @@
         comment: "워독스 대회를 앞두고 일찍부터 연습에 몰입한 뒤, 본 대회까지 기세를 이어가 마침내 우승을 거머쥔 감동의 마라톤 방송!"
       },
 
-      // 6페이지: 가장 방송이 길었던 날 관련 치지직 클립
-      longestDayClip: {
-        badge: "그날의 레전드 클립",
-        title: "2026. 11. 18 워독스 대장정 하이라이트",
-        embedUrl: "https://chzzk.naver.com/embed/clip/HivmS3KztW",
-        originalUrl: "https://chzzk.naver.com/clips/HivmS3KztW",
-        caption: "15시간 39분 07초의 대장정 속에서 탄생한 짜릿한 순간을 다시 만나보세요!"
-      },
-
-      // 7페이지: 가장 짧게 플레이한 게임
+      // 6페이지: 가장 짧게 플레이한 게임
       shortestGame: {
         badge: "가장 짧게 플레이한 게임",
         title: "항아리 게임: 고난의 등반 (Getting Over It)",
@@ -276,32 +310,73 @@
         comment: "태초마을 3연속 추락 직후 '오늘은 여기까지'를 외치며 쿨하게 삭제"
       },
 
-      // 7페이지: 엔딩 메시지
+      // 7 & 8페이지: 엔딩 메시지
       endingTitle: "2026년도 함께해 주셔서 감사합니다",
-      endingMessage: "작은 눈꽃들이 모여 따뜻한 겨울 풍경을 만들듯, 여러분과 함께한 매 순간이 반짝이는 추억이 되었습니다. 다가오는 새해에도 변함없이 좋은 노래와 즐거운 방송으로 인사드릴게요!"
+      endingMessage: "작은 눈꽃들이 모여 따뜻한 겨울 풍경을 만들듯, 여러분과 함께한 매 순간이 반짝이는 추억이 되었습니다. 다가오는 새해에도 변함없이 좋은 노래와 즐거운 방송으로 인사드릴게요!",
+
+      // 9페이지: 올해의 타임라인 추억 데이터 (1~3장 멀티 포토 폴라로이드 스택 지원)
+      timelineMoments: [
+        {
+          date: "2026년 1월 14일",
+          title: "새해 첫 밤샘 노래방 & 신년 목표 발표",
+          description: "함박눈이 내리던 겨울밤, 새벽까지 20곡 넘게 함께 부르며 2026년의 첫 페이지를 열었던 날!",
+          images: [
+            "https://placehold.co/800x600/DCEBFA/2D4561?text=2026.01.14+Photo+1",
+            "https://placehold.co/800x600/E6E2FC/2D4561?text=2026.01.14+Photo+2",
+            "https://placehold.co/800x600/D2ECFA/2D4561?text=2026.01.14+Photo+3"
+          ]
+        },
+        {
+          date: "2026년 5월 5일",
+          title: "첫 공식 굿즈 샘플 공개 & 소통 방송",
+          description: "밤새 고민하며 준비한 굿즈 시안을 처음 공개하고 채팅창이 온통 파란 하트로 물들었던 순간.",
+          images: [
+            "https://placehold.co/800x600/E3ECFC/2D4561?text=2026.05.05+Goods+1",
+            "https://placehold.co/800x600/F0E7FE/2D4561?text=2026.05.05+Goods+2"
+          ]
+        },
+        {
+          date: "2026년 8월 21일",
+          title: "한여름 밤의 공포 게임 합방 대소동",
+          description: "비명 소리가 마이크를 뚫고 나와 전설의 클립 10개가 동시에 탄생했던 여름밤의 추억!",
+          images: [
+            "https://placehold.co/800x600/D2E6F9/2D4561?text=2026.08.21+Summer+Collab"
+          ]
+        },
+        {
+          date: "2026년 11월 18일",
+          title: "15시간 39분 대장정 & 워독스 대회 우승",
+          description: "아침부터 밤까지 이어진 마라톤 플레이 끝에 마침내 트로피를 들어 올린 감동의 우승의 날!",
+          images: [
+            "https://placehold.co/800x600/C6DFF7/2D4561?text=2026.11.18+Champion+1",
+            "https://placehold.co/800x600/DFD8FC/2D4561?text=2026.11.18+Trophy+2",
+            "https://placehold.co/800x600/D6EEFC/2D4561?text=2026.11.18+Ending+3"
+          ]
+        }
+      ]
     };
   </script>
 
-  <!-- 우측 네비게이션 도트 -->
-  <nav aria-label="섹션 이동" class="fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-3">
-    <button onclick="scrollToSection(0)" class="nav-dot w-3 h-3 rounded-full bg-[#74A9DF] transition-all duration-300 ring-4 ring-[#74A9DF]/25" title="대문"></button>
-    <button onclick="scrollToSection(1)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="한눈에 보기"></button>
-    <button onclick="scrollToSection(2)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="노래 TOP 5"></button>
-    <button onclick="scrollToSection(3)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 길었던 방송 제목"></button>
-    <button onclick="scrollToSection(4)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 방송이 길었던 날"></button>
-    <button onclick="scrollToSection(5)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="그날의 하이라이트 클립"></button>
-    <button onclick="scrollToSection(6)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="가장 짧았던 게임"></button>
-    <button onclick="scrollToSection(7)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300" title="마무리"></button>
+  <!-- 우측 네비게이션 도트 (마지막 타임라인 스테이지는 긴 바 형태) -->
+  <nav aria-label="섹션 이동" class="fixed right-3.5 sm:right-6 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-2.5 sm:gap-3">
+    <button onclick="scrollToSection(0)" class="nav-dot w-3 h-3 rounded-full bg-[#74A9DF] transition-all duration-300 ring-4 ring-[#74A9DF]/25 cursor-pointer" title="대문"></button>
+    <button onclick="scrollToSection(1)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="한눈에 보기"></button>
+    <button onclick="scrollToSection(2)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="노래 TOP 5"></button>
+    <button onclick="scrollToSection(3)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="가장 길었던 방송 제목"></button>
+    <button onclick="scrollToSection(4)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="가장 방송이 길었던 날"></button>
+    <button onclick="scrollToSection(5)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="가장 짧았던 게임"></button>
+    <button onclick="scrollToSection(6)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="마무리"></button>
+    <button onclick="scrollToSection(7)" class="nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="타임라인 안내"></button>
+    <button onclick="scrollToSection(8)" class="nav-dot nav-bar-dot w-2.5 h-9 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer" title="올해의 타임라인 스테이지"></button>
   </nav>
 
   <!-- 메인 스크롤 컨테이너 -->
   <main id="snapContainer" class="snap-container">
 
     <!-- =====================================================================
-         SECTION 1: 대문 (Hero Section + 눈꽃 5잎 엠블럼)
+         SECTION 1 (index 0): 대문 (Hero Section + 눈꽃 5잎 엠블럼)
          ===================================================================== -->
     <section class="snap-section bg-pastel-hero" data-index="0">
-      <!-- 은은한 배경 눈꽃 장식 -->
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
         <i data-lucide="snowflake" class="bg-snowflake absolute top-[14%] left-[12%] w-7 h-7 text-[#9CC5EE]/50"></i>
         <i data-lucide="snowflake" class="bg-snowflake absolute top-[22%] right-[16%] w-9 h-9 text-[#8AB9EA]/45" style="animation-delay: 1.5s;"></i>
@@ -310,13 +385,11 @@
       </div>
 
       <div class="max-w-2xl w-full flex flex-col items-center text-center gap-5 sm:gap-6 z-10">
-        <!-- 연도 뱃지 -->
         <div class="reveal-item inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-[#C6DFF7] shadow-sm text-xs sm:text-sm font-extrabold tracking-widest text-[#5C95CE]">
           <i data-lucide="snowflake" class="w-3.5 h-3.5"></i>
           <span>2026 YEAR IN REVIEW</span>
         </div>
 
-        <!-- 타이틀 -->
         <h1 id="heroTitleEl" class="reveal-item delay-100 text-3xl sm:text-5xl md:text-6xl font-black text-[#2D4561] tracking-tight drop-shadow-sm">
           우리들의 2026 RECAP
         </h1>
@@ -325,27 +398,22 @@
         <div class="reveal-item delay-200 flower-emblem my-1 relative flex items-center justify-center">
           <svg viewBox="0 0 260 260" class="w-48 h-48 sm:w-60 sm:h-60 drop-shadow-[0_14px_24px_rgba(122,158,214,0.32)]" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <!-- 라벤더-하늘빛 부드러운 그라데이션 -->
               <linearGradient id="petalGrad" x1="35" y1="25" x2="225" y2="235" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#A7C4F2"/>
                 <stop offset="52%" stop-color="#90B0E8"/>
                 <stop offset="100%" stop-color="#7B9CE0"/>
               </linearGradient>
-              <!-- 입체 하얀 테두리 하이라이트 -->
               <linearGradient id="rimHighlight" x1="40" y1="20" x2="210" y2="240" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
                 <stop offset="50%" stop-color="#E4F1FF" stop-opacity="0.85"/>
                 <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.95"/>
               </linearGradient>
-              <!-- 눈꽃 결정 입체 그림자 -->
               <filter id="snowGlow" x="-20%" y="-20%" width="140%" height="140%">
                 <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5E81C4" flood-opacity="0.35"/>
               </filter>
             </defs>
 
-            <!-- 통통하고 둥근 5잎 꽃 외형 (살짝 기울어진 자연스러운 각도) -->
             <g transform="rotate(8 130 130)">
-              <!-- 꽃잎 5장 통합 실루엣 -->
               <path d="
                 M 130 22
                 C 155 22, 173 46, 169 78
@@ -364,7 +432,6 @@
                 stroke-linejoin="round"
               />
 
-              <!-- 꽃잎 안쪽 은은한 빛 반사 테두리 -->
               <path d="
                 M 130 28
                 C 151 28, 167 49, 163 79
@@ -382,52 +449,41 @@
                 stroke-width="1.5"
               />
 
-              <!-- 중앙 도톰한 6갈래 눈꽃 결정 -->
               <g filter="url(#snowGlow)" transform="translate(127, 130)">
-                <!-- 6방향 메인 가지 & V자 곁가지 -->
                 <g stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
-                  <!-- 0도 (위) -->
                   <line x1="0" y1="-13" x2="0" y2="-45"/>
                   <polyline points="-12,-33 0,-23 12,-33"/>
-                  <!-- 60도 -->
                   <g transform="rotate(60)">
                     <line x1="0" y1="-13" x2="0" y2="-45"/>
                     <polyline points="-12,-33 0,-23 12,-33"/>
                   </g>
-                  <!-- 120도 -->
                   <g transform="rotate(120)">
                     <line x1="0" y1="-13" x2="0" y2="-45"/>
                     <polyline points="-12,-33 0,-23 12,-33"/>
                   </g>
-                  <!-- 180도 -->
                   <g transform="rotate(180)">
                     <line x1="0" y1="-13" x2="0" y2="-45"/>
                     <polyline points="-12,-33 0,-23 12,-33"/>
                   </g>
-                  <!-- 240도 -->
                   <g transform="rotate(240)">
                     <line x1="0" y1="-13" x2="0" y2="-45"/>
                     <polyline points="-12,-33 0,-23 12,-33"/>
                   </g>
-                  <!-- 300도 -->
                   <g transform="rotate(300)">
                     <line x1="0" y1="-13" x2="0" y2="-45"/>
                     <polyline points="-12,-33 0,-23 12,-33"/>
                   </g>
                 </g>
-                <!-- 중앙 둥근 고리 -->
                 <circle cx="0" cy="0" r="11.5" stroke="#FFFFFF" stroke-width="7.5" fill="none"/>
               </g>
             </g>
           </svg>
         </div>
 
-        <!-- 서브 타이틀 -->
         <p id="heroSubEl" class="reveal-item delay-300 text-sm sm:text-lg font-medium text-[#5C7691] max-w-md leading-relaxed">
           올 한 해, 우리가 함께 부르고 웃었던 소중한 기록들
         </p>
 
-        <!-- 스크롤 유도 버튼 -->
         <button onclick="scrollToSection(1)" class="reveal-item delay-400 mt-2 flex flex-col items-center gap-1.5 text-xs sm:text-sm font-bold text-[#689FD6] hover:text-[#447BB3] transition-colors cursor-pointer">
           <span>아래로 스크롤해서 기록 확인하기</span>
           <div class="w-8 h-8 rounded-full bg-white/90 border border-[#C6DFF7] shadow-sm flex items-center justify-center animate-bounce-soft">
@@ -438,7 +494,7 @@
     </section>
 
     <!-- =====================================================================
-         SECTION 2: 한눈에 보는 2026 (Overview Stats)
+         SECTION 2 (index 1): 한눈에 보는 2026 (Overview Stats)
          ===================================================================== -->
     <section class="snap-section bg-pastel-alt" data-index="1">
       <div class="max-w-4xl w-full flex flex-col items-center gap-6 sm:gap-10">
@@ -460,7 +516,7 @@
     </section>
 
     <!-- =====================================================================
-         SECTION 3: 가장 많이 부른 노래 TOP 5 (클릭 시 블러 해제)
+         SECTION 3 (index 2): 가장 많이 부른 노래 TOP 5 (클릭 시 블러 해제)
          ===================================================================== -->
     <section class="snap-section bg-pastel-soft" data-index="2">
       <div class="max-w-3xl w-full flex flex-col items-center gap-5 sm:gap-6">
@@ -484,7 +540,7 @@
     </section>
 
     <!-- =====================================================================
-         SECTION 4: 가장 길었던 방송 제목 (단독 페이지)
+         SECTION 4 (index 3): 가장 길었던 방송 제목 (단독 페이지)
          ===================================================================== -->
     <section class="snap-section bg-pastel-alt" data-index="3">
       <div class="max-w-3xl w-full flex flex-col items-center gap-6 sm:gap-8">
@@ -498,7 +554,7 @@
           <!-- JS로 렌더링 -->
         </div>
 
-        <button onclick="scrollToSection(4)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors">
+        <button onclick="scrollToSection(4)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors cursor-pointer">
           <span>가장 방송이 길었던 날 보러가기</span>
           <i data-lucide="arrow-down" class="w-4 h-4"></i>
         </button>
@@ -506,7 +562,7 @@
     </section>
 
     <!-- =====================================================================
-         SECTION 5: 가장 방송이 길었던 날 (단독 페이지)
+         SECTION 5 (index 4): 가장 방송이 길었던 날 (단독 페이지)
          ===================================================================== -->
     <section class="snap-section bg-pastel-soft" data-index="4">
       <div class="max-w-3xl w-full flex flex-col items-center gap-6 sm:gap-8">
@@ -520,29 +576,7 @@
           <!-- JS로 렌더링 -->
         </div>
 
-        <button onclick="scrollToSection(5)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors">
-          <span>그날의 하이라이트 클립 보러가기</span>
-          <i data-lucide="arrow-down" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         SECTION 6: 가장 방송이 길었던 날 관련 치지직 클립
-         ===================================================================== -->
-    <section class="snap-section bg-pastel-alt" data-index="5">
-      <div class="max-w-3xl w-full flex flex-col items-center gap-5 sm:gap-6">
-        <div class="text-center space-y-1.5 reveal-item">
-          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">05 · HIGHLIGHT CLIP</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">그날의 하이라이트 클립</h2>
-          <p class="text-xs sm:text-base text-[#647B93]">15시간 39분 07초의 대장정 속에서 탄생한 명장면</p>
-        </div>
-
-        <div id="longestDayClipCard" class="w-full">
-          <!-- JS로 렌더링 -->
-        </div>
-
-        <button onclick="scrollToSection(6)" class="reveal-item delay-300 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors">
+        <button onclick="scrollToSection(5)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors cursor-pointer">
           <span>반대로 가장 짧았던 게임 기록 보러가기</span>
           <i data-lucide="arrow-down" class="w-4 h-4"></i>
         </button>
@@ -550,12 +584,12 @@
     </section>
 
     <!-- =====================================================================
-         SECTION 7: 가장 짧게 플레이한 게임
+         SECTION 6 (index 5): 가장 짧게 플레이한 게임
          ===================================================================== -->
-    <section class="snap-section bg-pastel-soft" data-index="6">
+    <section class="snap-section bg-pastel-alt" data-index="5">
       <div class="max-w-3xl w-full flex flex-col items-center gap-6 sm:gap-8">
         <div class="text-center space-y-2 reveal-item">
-          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">06 · SHORTEST GAME</span>
+          <span class="text-xs sm:text-sm font-bold tracking-widest text-[#689FD6] uppercase">05 · SHORTEST GAME</span>
           <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561]">가장 짧게 플레이한 게임</h2>
           <p class="text-xs sm:text-base text-[#647B93]">눈 깜짝할 사이에 엔딩(?)을 맞이한 전광석화의 순간</p>
         </div>
@@ -563,13 +597,18 @@
         <div id="shortestGameCard" class="w-full">
           <!-- JS로 렌더링 -->
         </div>
+
+        <button onclick="scrollToSection(6)" class="reveal-item delay-300 mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#689FD6] hover:text-[#447BB3] transition-colors cursor-pointer">
+          <span>엔딩 메시지로 이동하기</span>
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </button>
       </div>
     </section>
 
     <!-- =====================================================================
-         SECTION 8: 엔딩 크레딧 & 공유하기
+         SECTION 7 (index 6): 엔딩 크레딧 & 공유하기
          ===================================================================== -->
-    <section class="snap-section bg-pastel-hero" data-index="7">
+    <section class="snap-section bg-pastel-hero" data-index="6">
       <div class="max-w-xl w-full text-center flex flex-col items-center gap-6">
         <div class="reveal-item w-16 h-16 rounded-3xl bg-white border border-[#C6DFF7] shadow-md flex items-center justify-center text-[#689FD6]">
           <i data-lucide="sparkles" class="w-8 h-8"></i>
@@ -598,16 +637,355 @@
       </div>
     </section>
 
+    <!-- =====================================================================
+         SECTION 8 (index 7): 타임라인 진입 섹션 ([올해의 타임라인 돌아보기])
+         ===================================================================== -->
+    <section class="snap-section bg-pastel-soft" data-index="7">
+      <div class="max-w-xl w-full text-center flex flex-col items-center gap-6 z-10">
+        <div class="reveal-item w-16 h-16 rounded-3xl bg-white border border-[#C6DFF7] shadow-md flex items-center justify-center text-[#689FD6] animate-float-slow">
+          <i data-lucide="snowflake" class="w-8 h-8"></i>
+        </div>
+
+        <div class="reveal-item delay-100 space-y-2.5">
+          <span class="text-xs font-bold tracking-widest text-[#689FD6] uppercase">2026 MEMORY ARCHIVE</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2D4561] leading-snug">
+            하얀 눈길 따라 펼쳐지는<br/>우리의 2026 타임라인
+          </h2>
+          <p class="text-sm sm:text-base text-[#5C7691] leading-relaxed">
+            내려오는 눈꽃이 멈춰 서는 자리마다<br/>소중한 추억의 사진들이 하나씩 피어납니다.
+          </p>
+        </div>
+
+        <button onclick="scrollToSection(8)" class="reveal-item delay-200 mt-2 group flex flex-col items-center gap-1.5 px-7 py-4 rounded-full bg-white/95 hover:bg-white border-2 border-[#A7C4F2] shadow-md hover:shadow-lg transition-all cursor-pointer">
+          <span class="text-xs sm:text-sm font-black text-[#4A7FB5] tracking-tight flex items-center gap-1.5">
+            <i data-lucide="snowflake" class="w-4 h-4 text-[#74A9DF] group-hover:rotate-90 transition-transform duration-500"></i>
+            <span>[올해의 타임라인 돌아보기]</span>
+          </span>
+          <span class="text-[11px] font-semibold text-[#7B91A8] flex items-center gap-1">
+            <span>타임라인 눈꽃 스테이지로 이동</span>
+            <i data-lucide="chevrons-down" class="w-3.5 h-3.5 animate-bounce-soft"></i>
+          </span>
+        </button>
+      </div>
+
+      <!-- 하단에서 다음 타임라인 섹션으로 이어지는 흰색 S자 곡선 시작점 -->
+      <svg class="pointer-events-none absolute bottom-0 left-0 w-full h-24 z-0" viewBox="0 0 400 100" preserveAspectRatio="none">
+        <path d="M 260 0 C 310 45, 340 65, 260 100" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.92"/>
+      </svg>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 9 (index 8): 인터랙티브 타임라인 눈 결정 & 부채꼴 폴라로이드 스테이지
+         ===================================================================== -->
+    <section id="timelineSection" class="timeline-extended-section" data-index="8">
+      <!-- 시차(Parallax) 배경 눈송이 레이어 -->
+      <div id="parallaxSnowContainer" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+        <div class="parallax-layer absolute inset-0 transition-transform duration-150 ease-out" data-speed="0.28">
+          <span class="absolute top-[11%] left-[13%] w-2.5 h-2.5 rounded-full bg-white/65 blur-[1.5px]"></span>
+          <span class="absolute top-[26%] right-[17%] w-2 h-2 rounded-full bg-white/60 blur-[1px]"></span>
+          <span class="absolute top-[50%] left-[9%] w-3 h-3 rounded-full bg-white/55 blur-[2px]"></span>
+          <span class="absolute top-[73%] right-[21%] w-2.5 h-2.5 rounded-full bg-white/65 blur-[1.5px]"></span>
+          <span class="absolute top-[87%] left-[25%] w-2 h-2 rounded-full bg-white/50 blur-[1px]"></span>
+        </div>
+        <div class="parallax-layer absolute inset-0 transition-transform duration-150 ease-out" data-speed="0.65">
+          <span class="absolute top-[17%] right-[27%] text-white/55 text-base blur-[0.5px]">❄</span>
+          <span class="absolute top-[41%] left-[21%] w-3.5 h-3.5 rounded-full bg-white/75 blur-[0.8px]"></span>
+          <span class="absolute top-[63%] right-[11%] text-white/50 text-lg blur-[0.5px]">❄</span>
+          <span class="absolute top-[81%] left-[14%] w-3 h-3 rounded-full bg-white/70 blur-[0.8px]"></span>
+        </div>
+        <div class="parallax-layer absolute inset-0 transition-transform duration-150 ease-out" data-speed="1.15">
+          <span class="absolute top-[14%] left-[78%] text-white/70 text-xl">❄</span>
+          <span class="absolute top-[47%] right-[8%] w-4 h-4 rounded-full bg-white/80 shadow-[0_0_10px_rgba(255,255,255,0.85)]"></span>
+          <span class="absolute top-[71%] left-[8%] text-white/65 text-2xl">❄</span>
+        </div>
+      </div>
+
+      <!-- 바닥에 차곡차곡 쌓이는 3중 흰 눈언덕 레이어 -->
+      <div id="snowAccumulationWrapper"
+           class="pointer-events-none absolute bottom-0 left-0 w-full h-56 sm:h-64 z-15 overflow-hidden">
+        <svg id="snowMoundBack"
+             class="absolute bottom-0 left-0 w-[108%] -left-[4%] h-full transition-transform duration-500 ease-out will-change-transform"
+             style="transform: translateY(74%);"
+             viewBox="0 0 1200 260" preserveAspectRatio="none">
+          <path d="M0,115 C190,62 390,148 610,98 C830,48 1020,128 1200,88 L1200,260 L0,260 Z"
+                fill="rgba(255, 255, 255, 0.68)" />
+        </svg>
+        <svg id="snowMoundMid"
+             class="absolute bottom-0 left-0 w-[106%] -left-[3%] h-full transition-transform duration-500 ease-out will-change-transform"
+             style="transform: translateY(78%);"
+             viewBox="0 0 1200 260" preserveAspectRatio="none">
+          <path d="M0,138 C240,178 460,72 720,118 C940,156 1080,96 1200,122 L1200,260 L0,260 Z"
+                fill="rgba(248, 252, 255, 0.86)" />
+        </svg>
+        <svg id="snowMoundFront"
+             class="absolute bottom-0 left-0 w-full h-full transition-transform duration-500 ease-out will-change-transform drop-shadow-[0_-6px_18px_rgba(167,196,242,0.35)]"
+             style="transform: translateY(82%);"
+             viewBox="0 0 1200 260" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="snowBankGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+              <stop offset="65%" stop-color="#F7FBFF" stop-opacity="1" />
+              <stop offset="100%" stop-color="#EDF5FD" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <path d="M0,152 C170,112 360,185 590,142 C820,98 1010,172 1200,136 L1200,260 L0,260 Z"
+                fill="url(#snowBankGrad)" />
+        </svg>
+      </div>
+
+      <!-- 구불구불 이어지는 흰색 S자 곡선 -->
+      <svg id="windingCurveSvg" class="pointer-events-none absolute top-0 left-0 w-full h-[480%] z-0 will-change-transform" viewBox="0 0 400 4800" preserveAspectRatio="none">
+        <defs>
+          <filter id="curveGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <path id="windingCurvePath"
+              d="M 260 0
+                 C 380 420, 20 820, 120 1280
+                 C 220 1740, 380 2120, 280 2560
+                 C 180 3000, 20 3420, 120 3880
+                 C 220 4320, 360 4580, 200 4800"
+              stroke="#FFFFFF"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              fill="none"
+              filter="url(#curveGlow)"
+              opacity="0.95" />
+      </svg>
+
+      <!-- 좌상단 처음으로 초기화 버튼 -->
+      <div class="absolute top-4 left-4 z-30 flex items-center gap-2">
+        <button id="resetTimelineBtn"
+                class="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white border border-[#C6DFF7] shadow-xs text-[11px] font-bold text-[#4A7FB5] flex items-center gap-1 cursor-pointer transition-all"
+                title="처음 문구 상태로 돌아가기">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>처음으로</span>
+        </button>
+      </div>
+
+      <!-- 중앙 애니메이션 스테이지 -->
+      <div class="relative h-screen h-[100dvh] w-full flex flex-col items-center justify-center px-4 overflow-hidden z-10 select-none">
+
+        <!-- 1) 떨어지는 눈송이: 0~13% 구간 함께 성장 후, 13%->착지점까지 바깥 흰 눈 공은 투명해지고 안쪽 순백색 6갈래 눈 결정만 선명하게 남음 -->
+        <div id="fallingSnowOrb"
+             class="pointer-events-none absolute z-20 flex items-center justify-center opacity-0"
+             style="width: 18px; height: 18px; left: 50%; top: 0%;">
+          <div id="snowOuterSphere"
+               class="absolute inset-0 rounded-full"
+               style="background: radial-gradient(circle, rgba(255,255,255,0.98) 38%, rgba(255,255,255,0.74) 66%, rgba(255,255,255,0) 100%); box-shadow: 0 0 22px 8px rgba(255,255,255,0.88); filter: blur(0.4px);"></div>
+          <!-- 바닥 배경 눈 결정과 동일한 순백색 6갈래 눈 결정 -->
+          <svg id="snowCrystalInner" viewBox="0 0 240 240" class="relative z-10 w-[94%] h-[94%] opacity-0 will-change-transform drop-shadow-[0_6px_16px_rgba(116,169,223,0.45)]" fill="none">
+            <defs>
+              <linearGradient id="innerCrystalGrad" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+                <stop offset="60%" stop-color="#F8FBFF" stop-opacity="0.96"/>
+                <stop offset="100%" stop-color="#E6F2FD" stop-opacity="0.94"/>
+              </linearGradient>
+            </defs>
+            <g stroke="url(#innerCrystalGrad)" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="120,86 149.4,103 149.4,137 120,154 90.6,137 90.6,103"
+                       stroke-width="6" fill="rgba(255, 255, 255, 0.55)"/>
+              <polygon points="120,98 139,109 139,131 120,142 101,131 101,109"
+                       stroke-width="3.2" fill="rgba(255, 255, 255, 0.45)"/>
+
+              <g>
+                <line x1="120" y1="86" x2="120" y2="12" stroke-width="6.8"/>
+                <polyline points="96,42 120,62 144,42" stroke-width="5.6"/>
+                <polyline points="103,24 120,38 137,24" stroke-width="4.8"/>
+                <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="3.6" fill="rgba(255,255,255,0.88)"/>
+              </g>
+              <g transform="rotate(60 120 120)">
+                <line x1="120" y1="86" x2="120" y2="12" stroke-width="6.8"/>
+                <polyline points="96,42 120,62 144,42" stroke-width="5.6"/>
+                <polyline points="103,24 120,38 137,24" stroke-width="4.8"/>
+                <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="3.6" fill="rgba(255,255,255,0.88)"/>
+              </g>
+              <g transform="rotate(120 120 120)">
+                <line x1="120" y1="86" x2="120" y2="12" stroke-width="6.8"/>
+                <polyline points="96,42 120,62 144,42" stroke-width="5.6"/>
+                <polyline points="103,24 120,38 137,24" stroke-width="4.8"/>
+                <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="3.6" fill="rgba(255,255,255,0.88)"/>
+              </g>
+              <g transform="rotate(180 120 120)">
+                <line x1="120" y1="86" x2="120" y2="12" stroke-width="6.8"/>
+                <polyline points="96,42 120,62 144,42" stroke-width="5.6"/>
+                <polyline points="103,24 120,38 137,24" stroke-width="4.8"/>
+                <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="3.6" fill="rgba(255,255,255,0.88)"/>
+              </g>
+              <g transform="rotate(240 120 120)">
+                <line x1="120" y1="86" x2="120" y2="12" stroke-width="6.8"/>
+                <polyline points="96,42 120,62 144,42" stroke-width="5.6"/>
+                <polyline points="103,24 120,38 137,24" stroke-width="4.8"/>
+                <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="3.6" fill="rgba(255,255,255,0.88)"/>
+              </g>
+              <g transform="rotate(300 120 120)">
+                <line x1="120" y1="86" x2="120" y2="12" stroke-width="6.8"/>
+                <polyline points="96,42 120,62 144,42" stroke-width="5.6"/>
+                <polyline points="103,24 120,38 137,24" stroke-width="4.8"/>
+                <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="3.6" fill="rgba(255,255,255,0.88)"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 2) 눈꽃이 사라지는 바로 그 착지 좌표(anchorX%, anchorY%)에서 펼쳐지는 대형 눈 결정 + 부채꼴 폴라로이드 스택 -->
+        <div id="bloomFlowerStage" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center w-auto opacity-0 pointer-events-none z-20">
+          <div class="relative flex items-center justify-center">
+
+            <!-- 뒤에 깔리는 대형 순백색 6갈래 눈 결정 -->
+            <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] sm:w-[740px] sm:h-[740px]">
+              <svg viewBox="0 0 240 240"
+                   class="w-full h-full drop-shadow-[0_18px_36px_rgba(116,169,223,0.34)]"
+                   fill="none">
+                <defs>
+                  <linearGradient id="crystalBgGrad" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                    <stop offset="55%" stop-color="#EBF5FF" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#C8E2FA" stop-opacity="0.88"/>
+                  </linearGradient>
+                </defs>
+
+                <g stroke="url(#crystalBgGrad)" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="120,86 149.4,103 149.4,137 120,154 90.6,137 90.6,103"
+                           stroke-width="4.5" fill="rgba(255, 255, 255, 0.42)"/>
+                  <polygon points="120,98 139,109 139,131 120,142 101,131 101,109"
+                           stroke-width="2.2" fill="rgba(235, 244, 252, 0.35)"/>
+
+                  <g>
+                    <line x1="120" y1="86" x2="120" y2="12" stroke-width="5.5"/>
+                    <polyline points="96,42 120,62 144,42" stroke-width="4.5"/>
+                    <polyline points="103,24 120,38 137,24" stroke-width="3.8"/>
+                    <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="2.6" fill="rgba(255,255,255,0.7)"/>
+                  </g>
+                  <g transform="rotate(60 120 120)">
+                    <line x1="120" y1="86" x2="120" y2="12" stroke-width="5.5"/>
+                    <polyline points="96,42 120,62 144,42" stroke-width="4.5"/>
+                    <polyline points="103,24 120,38 137,24" stroke-width="3.8"/>
+                    <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="2.6" fill="rgba(255,255,255,0.7)"/>
+                  </g>
+                  <g transform="rotate(120 120 120)">
+                    <line x1="120" y1="86" x2="120" y2="12" stroke-width="5.5"/>
+                    <polyline points="96,42 120,62 144,42" stroke-width="4.5"/>
+                    <polyline points="103,24 120,38 137,24" stroke-width="3.8"/>
+                    <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="2.6" fill="rgba(255,255,255,0.7)"/>
+                  </g>
+                  <g transform="rotate(180 120 120)">
+                    <line x1="120" y1="86" x2="120" y2="12" stroke-width="5.5"/>
+                    <polyline points="96,42 120,62 144,42" stroke-width="4.5"/>
+                    <polyline points="103,24 120,38 137,24" stroke-width="3.8"/>
+                    <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="2.6" fill="rgba(255,255,255,0.7)"/>
+                  </g>
+                  <g transform="rotate(240 120 120)">
+                    <line x1="120" y1="86" x2="120" y2="12" stroke-width="5.5"/>
+                    <polyline points="96,42 120,62 144,42" stroke-width="4.5"/>
+                    <polyline points="103,24 120,38 137,24" stroke-width="3.8"/>
+                    <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="2.6" fill="rgba(255,255,255,0.7)"/>
+                  </g>
+                  <g transform="rotate(300 120 120)">
+                    <line x1="120" y1="86" x2="120" y2="12" stroke-width="5.5"/>
+                    <polyline points="96,42 120,62 144,42" stroke-width="4.5"/>
+                    <polyline points="103,24 120,38 137,24" stroke-width="3.8"/>
+                    <polygon points="120,6 131,13 131,24 120,31 109,24 109,13" stroke-width="2.6" fill="rgba(255,255,255,0.7)"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 부채꼴 폴라로이드 사진 카드 스택 (탭 또는 좌우 스와이프로 넘기기) -->
+            <div id="polaroidStackWrapper"
+                 class="relative z-10 w-[315px] sm:w-[410px] select-none cursor-pointer group"
+                 title="터치하거나 좌우로 밀어서 다음 사진 보기">
+              <div class="masking-tape pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 w-20 sm:w-24 h-6 border border-white/85 shadow-xs -rotate-2 rounded-[2px] z-40"></div>
+
+              <!-- 뒤쪽 부채꼴 폴라로이드 카드 레이어 -->
+              <div id="polaroidBackCardsLayer" class="pointer-events-none absolute inset-0"></div>
+
+              <!-- 앞쪽 활성 폴라로이드 액자 -->
+              <div id="polaroidFrontCard"
+                   class="polaroid-stack-card photo-print-frame relative rounded-xl p-3.5 sm:p-4 pb-4 sm:pb-5"
+                   style="z-index: 20;">
+                <div class="relative w-full aspect-[4/3] rounded-md overflow-hidden bg-[#EBF4FC] border border-[#DCEAF8] shadow-inner">
+                  <img id="bloomPhotoImg"
+                       src="https://placehold.co/800x600/DCEBFA/2D4561?text=2026+Memory"
+                       alt="타임라인 추억 사진"
+                       onerror="this.src='https://placehold.co/800x600/DCEBFA/2D4561?text=Memory'"
+                       class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/25"></div>
+                  <div class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/10"></div>
+
+                  <div id="photoCounterBadge"
+                       class="hidden absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2D4561]/80 backdrop-blur-md text-white text-[11px] font-bold tracking-wider shadow-sm items-center gap-1">
+                    <i data-lucide="layers" class="w-3 h-3 text-[#8EC5FC]"></i>
+                    <span id="photoCounterText">1 / 3</span>
+                  </div>
+
+                  <div id="photoFlipHint"
+                       class="hidden absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[#4A7FB5] text-[10px] font-bold shadow-xs items-center gap-1">
+                    <span>탭하여 넘기기</span>
+                    <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                  </div>
+                </div>
+
+                <div class="mt-3 sm:mt-3.5 px-1 text-left">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span id="bloomDateText" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#EBF4FC] text-[#4A7FB5] text-[11px] sm:text-xs font-extrabold tracking-wide">
+                      2026년 11월 18일
+                    </span>
+                    <div id="photoSubDots" class="flex items-center gap-1"></div>
+                  </div>
+                  <h4 id="bloomTitleText" class="text-sm sm:text-base font-black text-[#2D4561] leading-snug line-clamp-1">
+                    워독스 대회 우승의 날
+                  </h4>
+                  <p id="bloomDescText" class="text-xs sm:text-[13px] text-[#5C7691] leading-relaxed mt-1 line-clamp-2">
+                    15시간 넘게 달린 감동의 마라톤 방송
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 추억 단계 인디케이터 점 -->
+          <div id="bloomStepDots" class="relative z-20 mt-4 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-[#C6DFF7] shadow-sm">
+          </div>
+        </div>
+
+        <!-- 3) 초기 중앙 안내 문구 -->
+        <div id="timelineBottomPrompt"
+             class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex flex-col items-center text-center gap-2.5 px-6 py-4 rounded-3xl bg-white/88 backdrop-blur-md border-2 border-[#C3DCF5] shadow-lg cursor-pointer">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF4FC] text-[11px] font-bold text-[#5C95CE]">
+            <i data-lucide="arrow-up" class="w-3.5 h-3.5 animate-bounce"></i>
+            <span>화면을 위로 스와이프하거나 클릭해서 열기</span>
+          </div>
+          <h3 class="text-2xl sm:text-4xl font-black text-[#2D4561] tracking-tight whitespace-nowrap">
+            타임라인으로 돌아보는 올해
+          </h3>
+        </div>
+
+        <!-- 하단 다음 추억 열기 버튼 -->
+        <button id="nextBloomHintBtn"
+                class="hidden absolute bottom-7 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-white/90 hover:bg-white border border-[#C6DFF7] shadow-sm text-xs font-bold text-[#4A7FB5] items-center gap-1.5 cursor-pointer transition-all">
+          <i data-lucide="chevron-up" class="w-4 h-4 animate-bounce"></i>
+          <span id="nextBloomHintText">위로 스와이프하여 다음 추억 열기</span>
+        </button>
+
+      </div>
+    </section>
+
   </main>
 
-  <!-- 커스텀 토스트 메시지 박스 (alert 대신 사용) -->
+  <!-- 커스텀 토스트 메시지 박스 -->
   <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#2D4561] text-white text-xs sm:text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-[#8EC5FC]"></i>
     <span id="toastText">클립보드에 링크가 복사되었습니다!</span>
   </div>
 
   <script>
-    // 1. 초기 데이터 바인딩
+    // 1. 초기 데이터 바인딩 (1~7번 섹션 + 엔딩)
     function renderContent() {
       document.getElementById('heroTitleEl').textContent = RECAP_DATA.heroTitle;
       document.getElementById('heroSubEl').textContent = RECAP_DATA.heroSubtitle;
@@ -636,8 +1014,6 @@
         const isFirst = song.rank === 1;
         return `
           <div onclick="revealSong(this)" class="song-card reveal-item delay-${(idx + 1) * 100} relative pastel-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-[#8ABCEB] transition-all overflow-hidden group">
-            
-            <!-- 스포일러 가림막 오버레이 -->
             <div class="song-spoiler-overlay absolute inset-0 z-10 bg-white/60 backdrop-blur-[2px] flex items-center justify-center gap-2 px-4">
               <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ${isFirst ? 'bg-[#6EA4DC] text-white shadow-sm' : 'bg-[#EBF4FC] text-[#4C82B8] border border-[#C5DFF7]'} text-xs sm:text-sm font-bold group-hover:scale-105 transition-transform">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -645,7 +1021,6 @@
               </span>
             </div>
 
-            <!-- 실제 노래 정보 (초기 블러 처리) -->
             <div class="song-blur-content flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex-shrink-0 flex items-center justify-center font-black text-base sm:text-lg ${isFirst ? 'bg-[#6EA4DC] text-white shadow-sm' : 'bg-[#EBF4FC] text-[#588EC4]'}">
@@ -669,7 +1044,6 @@
                 </a>
               </div>
             </div>
-
           </div>
         `;
       }).join('');
@@ -677,7 +1051,6 @@
       // 4페이지: 가장 길었던 방송 제목 단독 카드 렌더링
       const longestTitleCard = document.getElementById('longestTitleCard');
       const longT = RECAP_DATA.longestTitleStream;
-
       longestTitleCard.innerHTML = `
         <div class="reveal-item delay-100 pastel-card rounded-3xl p-6 sm:p-9 flex flex-col items-center text-center gap-5">
           <div class="flex flex-wrap items-center justify-center gap-2">
@@ -711,7 +1084,6 @@
       // 5페이지: 가장 방송이 길었던 날 단독 카드 렌더링
       const longestStreamDayCard = document.getElementById('longestStreamDayCard');
       const longDay = RECAP_DATA.longestStreamDay;
-
       longestStreamDayCard.innerHTML = `
         <div class="reveal-item delay-100 pastel-card rounded-3xl p-6 sm:p-9 flex flex-col items-center text-center gap-5">
           <div class="flex flex-wrap items-center justify-center gap-2">
@@ -744,45 +1116,9 @@
         </div>
       `;
 
-      // 6페이지: 가장 방송이 길었던 날 관련 치지직 클립 카드 렌더링
-      const longestDayClipCard = document.getElementById('longestDayClipCard');
-      const clipData = RECAP_DATA.longestDayClip;
-
-      longestDayClipCard.innerHTML = `
-        <div class="reveal-item delay-100 pastel-card rounded-3xl p-4 sm:p-6 flex flex-col items-center gap-4">
-          <div class="w-full flex flex-wrap items-center justify-between gap-2 px-1">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F1FC] text-[#4B82B8] text-xs font-bold">
-              <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
-              ${clipData.badge}
-            </span>
-            <a href="${clipData.originalUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-[#5C95CE] hover:text-[#3B71A8] transition-colors">
-              <span>치지직에서 원본 보기</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-
-          <!-- 반응형 16:9 치지직 임베드 플레이어 -->
-          <div class="w-full aspect-video rounded-2xl overflow-hidden bg-[#14171A] border border-[#C6DFF7] shadow-md">
-            <iframe
-              class="w-full h-full"
-              title="CHZZK Player"
-              src="${clipData.embedUrl}"
-              frameborder="0"
-              allow="autoplay; clipboard-write; web-share"
-              allowfullscreen>
-            </iframe>
-          </div>
-
-          <p class="text-xs sm:text-sm text-[#647B93] text-center leading-relaxed">
-            ${clipData.caption}
-          </p>
-        </div>
-      `;
-
-      // 7페이지: 가장 짧게 플레이한 게임 카드 렌더링
+      // 6페이지: 가장 짧게 플레이한 게임 카드 렌더링
       const shortestGameCard = document.getElementById('shortestGameCard');
       const shortG = RECAP_DATA.shortestGame;
-
       shortestGameCard.innerHTML = `
         <div class="reveal-item delay-100 pastel-card rounded-3xl p-6 sm:p-9 flex flex-col items-center text-center gap-5">
           <div class="flex flex-wrap items-center justify-center gap-2">
@@ -809,7 +1145,6 @@
         </div>
       `;
 
-      // Lucide 아이콘 초기화
       if (window.lucide) {
         lucide.createIcons();
       }
@@ -823,7 +1158,6 @@
       }
     }
 
-    // 모든 노래 카드 한 번에 공개
     function revealAllSongs() {
       const cards = document.querySelectorAll('.song-card');
       cards.forEach((card, i) => {
@@ -864,7 +1198,6 @@
         function update(currentTime) {
           const elapsed = currentTime - startTime;
           const progress = Math.min(elapsed / duration, 1);
-          // easeOutQuart
           const ease = 1 - Math.pow(1 - progress, 4);
           const currentVal = Math.floor(ease * target);
           counter.textContent = currentVal.toLocaleString();
@@ -878,8 +1211,8 @@
       });
     }
 
-    // 4. 섹션 스크롤 이동 및 네비게이션 도트 동기화
-    const sections = document.querySelectorAll('.snap-section');
+    // 4. 섹션 스크롤 이동 및 우측 네비게이션 도트 동기화
+    const sections = document.querySelectorAll('.snap-section, .timeline-extended-section');
     const navDots = document.querySelectorAll('.nav-dot');
 
     function scrollToSection(index) {
@@ -896,16 +1229,23 @@
             entry.target.classList.add('is-visible');
             const idx = parseInt(entry.target.getAttribute('data-index'), 10);
 
-            // 네비게이션 도트 활성화 표시
             navDots.forEach((dot, dIdx) => {
+              const isBar = dot.classList.contains('nav-bar-dot');
               if (dIdx === idx) {
-                dot.className = 'nav-dot w-3 h-3 rounded-full bg-[#74A9DF] transition-all duration-300 ring-4 ring-[#74A9DF]/25';
+                if (isBar) {
+                  dot.className = 'nav-dot nav-bar-dot w-3 h-11 rounded-full bg-[#74A9DF] transition-all duration-300 ring-4 ring-[#74A9DF]/25 cursor-pointer';
+                } else {
+                  dot.className = 'nav-dot w-3 h-3 rounded-full bg-[#74A9DF] transition-all duration-300 ring-4 ring-[#74A9DF]/25 cursor-pointer';
+                }
               } else {
-                dot.className = 'nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300';
+                if (isBar) {
+                  dot.className = 'nav-dot nav-bar-dot w-2.5 h-9 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer';
+                } else {
+                  dot.className = 'nav-dot w-2.5 h-2.5 rounded-full bg-[#B8D4F0] hover:bg-[#74A9DF] transition-all duration-300 cursor-pointer';
+                }
               }
             });
 
-            // 2번째 섹션 도달 시 카운트업 실행
             if (idx === 1) {
               animateCountUps();
             }
@@ -919,7 +1259,471 @@
       sections.forEach(sec => observer.observe(sec));
     }
 
-    // 5. 공유 링크 복사 (iFrame 호환 execCommand 사용)
+    // 5. 인터랙티브 타임라인 눈 결정 & 부채꼴 폴라로이드 스택
+    function initTimelineBloomInteraction() {
+      const timelineSec = document.getElementById('timelineSection');
+      const promptEl = document.getElementById('timelineBottomPrompt');
+      const curveSvg = document.getElementById('windingCurveSvg');
+      const curvePath = document.getElementById('windingCurvePath');
+      const parallaxLayers = document.querySelectorAll('.parallax-layer');
+      const snowOrb = document.getElementById('fallingSnowOrb');
+      const snowOuterSphere = document.getElementById('snowOuterSphere');
+      const snowCrystalInner = document.getElementById('snowCrystalInner');
+      const bloomStage = document.getElementById('bloomFlowerStage');
+      const polaroidStackWrapper = document.getElementById('polaroidStackWrapper');
+      const polaroidBackCardsLayer = document.getElementById('polaroidBackCardsLayer');
+      const polaroidFrontCard = document.getElementById('polaroidFrontCard');
+      const bloomPhotoImg = document.getElementById('bloomPhotoImg');
+      const photoCounterBadge = document.getElementById('photoCounterBadge');
+      const photoCounterText = document.getElementById('photoCounterText');
+      const photoFlipHint = document.getElementById('photoFlipHint');
+      const photoSubDots = document.getElementById('photoSubDots');
+      const bloomDateText = document.getElementById('bloomDateText');
+      const bloomTitleText = document.getElementById('bloomTitleText');
+      const bloomDescText = document.getElementById('bloomDescText');
+      const bloomStepDots = document.getElementById('bloomStepDots');
+      const nextBloomHintBtn = document.getElementById('nextBloomHintBtn');
+      const nextBloomHintText = document.getElementById('nextBloomHintText');
+      const resetTimelineBtn = document.getElementById('resetTimelineBtn');
+      const snowMoundBack = document.getElementById('snowMoundBack');
+      const snowMoundMid = document.getElementById('snowMoundMid');
+      const snowMoundFront = document.getElementById('snowMoundFront');
+
+      const moments = RECAP_DATA.timelineMoments || [];
+      let activeStep = -1;
+      let activePhotoIdx = 0;
+      let isFlippingPhoto = false;
+      let isAnimating = false;
+      let currentCurveOffsetPercent = 79;
+      let currentSnowProgress = 0;
+
+      function updateSnowAccumulation(progress) {
+        currentSnowProgress = Math.max(0, Math.min(1, progress));
+        const backY = 74 - currentSnowProgress * 60;
+        const midY = 78 - currentSnowProgress * 58;
+        const frontY = 82 - currentSnowProgress * 56;
+
+        if (snowMoundBack) snowMoundBack.style.transform = `translateY(${backY.toFixed(1)}%)`;
+        if (snowMoundMid) snowMoundMid.style.transform = `translateY(${midY.toFixed(1)}%)`;
+        if (snowMoundFront) snowMoundFront.style.transform = `translateY(${frontY.toFixed(1)}%)`;
+      }
+
+      function triggerHapticFeedback(pattern = [16]) {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try {
+            navigator.vibrate(pattern);
+          } catch (_) {}
+        }
+      }
+
+      bloomStepDots.innerHTML = moments.map((_, i) => `
+        <span class="bloom-dot w-2 h-2 rounded-full bg-[#B8D4F0] transition-all duration-300" data-step="${i}"></span>
+      `).join('');
+
+      function getMomentImages(item) {
+        if (!item) return [];
+        if (Array.isArray(item.images) && item.images.length > 0) return item.images;
+        if (item.image) return [item.image];
+        return ["https://placehold.co/800x600/DCEBFA/2D4561?text=Memory"];
+      }
+
+      function renderStackedPhotos(item, photoIdx) {
+        const imgs = getMomentImages(item);
+        const total = imgs.length;
+        const safeIdx = ((photoIdx % total) + total) % total;
+        activePhotoIdx = safeIdx;
+
+        bloomPhotoImg.src = imgs[safeIdx];
+        bloomPhotoImg.alt = `${item.title} (${safeIdx + 1}/${total})`;
+
+        if (total > 1) {
+          photoCounterBadge.classList.remove('hidden');
+          photoCounterBadge.classList.add('flex');
+          photoCounterText.textContent = `${safeIdx + 1} / ${total}`;
+
+          photoFlipHint.classList.remove('hidden');
+          photoFlipHint.classList.add('flex');
+
+          photoSubDots.innerHTML = imgs.map((_, i) => `
+            <span class="${i === safeIdx ? 'w-3.5 bg-[#6EA4DC]' : 'w-1.5 bg-[#C6DFF7]'} h-1.5 rounded-full transition-all duration-300"></span>
+          `).join('');
+
+          const stackLayouts = [
+            { x: 26, y: -16, rot: 6.5, scale: 0.97, z: 10 },
+            { x: -24, y: -13, rot: -5.8, scale: 0.95, z: 5 }
+          ];
+          const backCount = Math.min(2, total - 1);
+          let backHtml = '';
+
+          for (let offset = backCount; offset >= 1; offset--) {
+            const nextImg = imgs[(safeIdx + offset) % total];
+            const cfg = stackLayouts[offset - 1];
+            backHtml += `
+              <div class="polaroid-stack-card photo-print-frame absolute inset-0 rounded-xl p-3.5 sm:p-4 pb-4 sm:pb-5"
+                   style="z-index: ${cfg.z}; transform: translate(${cfg.x}px, ${cfg.y}px) rotate(${cfg.rot}deg) scale(${cfg.scale});">
+                <div class="relative w-full aspect-[4/3] rounded-md overflow-hidden bg-[#EBF4FC] border border-[#DCEAF8]">
+                  <img src="${nextImg}" alt="" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-white/10"></div>
+                </div>
+              </div>
+            `;
+          }
+          polaroidBackCardsLayer.innerHTML = backHtml;
+          polaroidStackWrapper.classList.add('cursor-pointer');
+        } else {
+          photoCounterBadge.classList.add('hidden');
+          photoCounterBadge.classList.remove('flex');
+          photoFlipHint.classList.add('hidden');
+          photoFlipHint.classList.remove('flex');
+          photoSubDots.innerHTML = '<span class="text-[10px] font-bold tracking-widest text-[#9BB4CE] uppercase">2026 ARCHIVE</span>';
+          polaroidBackCardsLayer.innerHTML = '';
+          polaroidStackWrapper.classList.remove('cursor-pointer');
+        }
+      }
+
+      function flipToNextPhoto(direction = 1) {
+        if (isAnimating || isFlippingPhoto || activeStep < 0) return;
+        const item = moments[activeStep];
+        const imgs = getMomentImages(item);
+        if (imgs.length <= 1) return;
+
+        isFlippingPhoto = true;
+        triggerHapticFeedback([10]);
+
+        const slideOutX = direction >= 0 ? -85 : 85;
+        const slideOutRot = direction >= 0 ? -9 : 9;
+        polaroidFrontCard.style.transform = `translate(${slideOutX}px, -12px) rotate(${slideOutRot}deg) scale(0.95)`;
+        polaroidFrontCard.style.opacity = '0.18';
+
+        setTimeout(() => {
+          const nextPhotoIdx = (activePhotoIdx + (direction >= 0 ? 1 : -1) + imgs.length) % imgs.length;
+          renderStackedPhotos(item, nextPhotoIdx);
+
+          polaroidFrontCard.style.transition = 'none';
+          polaroidFrontCard.style.transform = 'translate(0px, 8px) rotate(0deg) scale(0.97)';
+          polaroidFrontCard.style.opacity = '0.88';
+
+          requestAnimationFrame(() => {
+            polaroidFrontCard.style.transition = '';
+            polaroidFrontCard.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+            polaroidFrontCard.style.opacity = '1';
+            setTimeout(() => {
+              isFlippingPhoto = false;
+            }, 260);
+          });
+        }, 210);
+      }
+
+      function setMomentContent(idx) {
+        const item = moments[idx];
+        if (!item) return;
+        activePhotoIdx = 0;
+        renderStackedPhotos(item, 0);
+        bloomDateText.textContent = item.date;
+        bloomTitleText.textContent = item.title;
+        bloomDescText.textContent = item.description;
+
+        document.querySelectorAll('.bloom-dot').forEach((d, dIdx) => {
+          d.className = dIdx === idx
+            ? 'bloom-dot w-4 h-2 rounded-full bg-[#6EA4DC] transition-all duration-300'
+            : 'bloom-dot w-2 h-2 rounded-full bg-[#B8D4F0] transition-all duration-300';
+        });
+      }
+
+      const totalCurveLen = curvePath ? curvePath.getTotalLength() : 0;
+
+      function getRealCurveXAtScreenY(screenYPercent, curveOffsetPercent) {
+        if (!curvePath || totalCurveLen <= 0) return 50;
+        const svgViewportSpan = 4800 / 4.8;
+        const svgTopY = (curveOffsetPercent / 100) * 4800;
+        const targetSvgY = Math.max(0, Math.min(4800, svgTopY + (screenYPercent / 100) * svgViewportSpan));
+
+        let low = 0;
+        let high = totalCurveLen;
+        for (let i = 0; i < 18; i++) {
+          const mid = (low + high) * 0.5;
+          const pt = curvePath.getPointAtLength(mid);
+          if (pt.y < targetSvgY) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        const exactPt = curvePath.getPointAtLength((low + high) * 0.5);
+        return (exactPt.x / 400) * 100;
+      }
+
+      function applyCurveOffset(offsetPercent) {
+        currentCurveOffsetPercent = offsetPercent;
+        curveSvg.style.transform = `translateY(-${offsetPercent}%)`;
+
+        const traveled = 79 - offsetPercent;
+        parallaxLayers.forEach(layer => {
+          const speed = parseFloat(layer.getAttribute('data-speed') || '0.5');
+          const shiftPx = (traveled * 4.5 * speed) % 160;
+          layer.style.transform = `translateY(${shiftPx}px)`;
+        });
+      }
+
+      function resetToInitialPrompt() {
+        if (isAnimating) return;
+        activeStep = -1;
+        applyCurveOffset(79);
+        updateSnowAccumulation(0);
+        snowOrb.style.opacity = '0';
+        if (snowOuterSphere) snowOuterSphere.style.opacity = '1';
+        if (snowCrystalInner) snowCrystalInner.style.opacity = '0';
+        bloomStage.style.opacity = '0';
+        bloomStage.style.pointerEvents = 'none';
+        bloomStage.style.transform = 'translate(-50%, -50%) scale(0.85)';
+
+        promptEl.style.opacity = '1';
+        promptEl.style.transform = 'translate(-50%, -50%) scale(1)';
+        promptEl.style.pointerEvents = 'auto';
+
+        nextBloomHintBtn.classList.add('hidden');
+        nextBloomHintBtn.classList.remove('flex');
+      }
+
+      applyCurveOffset(currentCurveOffsetPercent);
+      updateSnowAccumulation(0);
+
+      function playTransitionToStep(targetStep) {
+        if (isAnimating || targetStep < 0 || targetStep >= moments.length) return;
+        isAnimating = true;
+        nextBloomHintBtn.classList.add('hidden');
+        nextBloomHintBtn.classList.remove('flex');
+
+        triggerHapticFeedback([12]);
+
+        const prevStep = activeStep;
+        const startCurveOffset = currentCurveOffsetPercent;
+        const stepBand = 74 / Math.max(1, moments.length);
+        const endCurveOffset = Math.max(2, 79 - (targetStep + 1) * stepBand);
+
+        const startSnowProgress = currentSnowProgress;
+        const endSnowProgress = (targetStep + 1) / Math.max(1, moments.length);
+
+        const duration = 2150;
+        const startTime = performance.now();
+        let swappedToNewContent = false;
+        let bloomHapticPlayed = false;
+
+        function animateFrame(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+
+          const curveEase = 1 - Math.pow(1 - t, 2.2);
+          const curOffset = startCurveOffset + (endCurveOffset - startCurveOffset) * curveEase;
+          applyCurveOffset(curOffset);
+
+          const snowEase = 1 - Math.pow(1 - t, 1.8);
+          const curSnow = startSnowProgress + (endSnowProgress - startSnowProgress) * snowEase;
+          updateSnowAccumulation(curSnow);
+
+          // S자 곡선 위 각 추억의 착지 좌표 (눈꽃이 멈춰 사라지는 바로 그 위치)
+          const landingYOptions = [47, 51, 46, 50];
+          const anchorY = landingYOptions[targetStep % landingYOptions.length];
+          const rawAnchorX = getRealCurveXAtScreenY(anchorY, endCurveOffset);
+          const anchorX = Math.max(38, Math.min(62, rawAnchorX));
+
+          if (prevStep === -1) {
+            const exitT = Math.min(1, t / 0.34);
+            const easeExit = exitT * exitT;
+            promptEl.style.opacity = Math.max(0, 1 - easeExit * 1.4).toFixed(2);
+            promptEl.style.transform = `translate(-50%, calc(-50% + ${easeExit * 110}px)) scale(${1 - easeExit * 0.48})`;
+            if (exitT >= 1) {
+              promptEl.style.pointerEvents = 'none';
+            }
+          } else {
+            const exitT = Math.min(1, t / 0.34);
+            const easeExit = exitT * exitT;
+            if (!swappedToNewContent) {
+              bloomStage.style.opacity = Math.max(0, 1 - easeExit * 1.5).toFixed(2);
+              bloomStage.style.transform = `translate(-50%, calc(-50% + ${easeExit * 95}px)) scale(${1 - easeExit * 0.42})`;
+              bloomStage.style.pointerEvents = 'none';
+            }
+          }
+
+          const dropPhaseEnd = 0.74;
+          if (t < dropPhaseEnd) {
+            const dropT = t / dropPhaseEnd;
+            const easedDropT = 1 - Math.pow(1 - dropT, 1.35);
+            const yPercent = easedDropT * anchorY;
+            const realLineX = getRealCurveXAtScreenY(yPercent, curOffset);
+
+            const damping = Math.sin((1 - easedDropT) * (Math.PI / 2));
+            const flutterX = Math.sin(easedDropT * Math.PI * 5) * 7.5 * damping;
+            const rawX = realLineX + flutterX;
+            const snapWeight = Math.pow(easedDropT, 3.5);
+            const finalX = rawX * (1 - snapWeight) + anchorX * snapWeight;
+
+            const orbSize = 20 + easedDropT * 116;
+            snowOrb.style.opacity = Math.min(1, dropT * 6).toFixed(2);
+            snowOrb.style.left = `${finalX}%`;
+            snowOrb.style.top = `${yPercent}%`;
+            snowOrb.style.width = `${orbSize}px`;
+            snowOrb.style.height = `${orbSize}px`;
+            snowOrb.style.transform = 'translate(-50%, -50%)';
+
+            // 0~13% 구간 함께 자라고, 13% 이후에는 바깥 흰 눈 공이 투명해짐
+            if (snowOuterSphere) {
+              const fadeThreshold = 0.13;
+              let outerOpacity = 1;
+              if (dropT > fadeThreshold) {
+                const fadeProgress = (dropT - fadeThreshold) / (1 - fadeThreshold);
+                outerOpacity = Math.max(0, 1 - Math.pow(fadeProgress, 1.15));
+              }
+              snowOuterSphere.style.opacity = outerOpacity.toFixed(3);
+            }
+
+            // 안쪽 순백색 6갈래 눈 결정은 끝까지 선명하게 남아 착지 지점으로 도달
+            if (snowCrystalInner) {
+              const crystalOpacity = Math.min(1, 0.45 + dropT * 2.5);
+              const crystalScale = 0.45 + easedDropT * 0.75;
+              snowCrystalInner.style.opacity = crystalOpacity.toFixed(3);
+              snowCrystalInner.style.transform = `scale(${crystalScale.toFixed(3)}) rotate(${(easedDropT * 95).toFixed(1)}deg)`;
+            }
+          } else {
+            // 눈꽃이 사라지는 바로 그 착지 좌표(anchorX%, anchorY%)에서 대형 눈 결정과 폴라로이드 사진 개화
+            snowOrb.style.opacity = '0';
+            if (snowOuterSphere) snowOuterSphere.style.opacity = '0';
+            if (snowCrystalInner) snowCrystalInner.style.opacity = '0';
+            if (!swappedToNewContent) {
+              setMomentContent(targetStep);
+              swappedToNewContent = true;
+            }
+            if (!bloomHapticPlayed) {
+              bloomHapticPlayed = true;
+              triggerHapticFeedback([22, 35, 18]);
+            }
+
+            const bloomT = (t - dropPhaseEnd) / (1 - dropPhaseEnd);
+            const easeOutBack = 1 + 2.1 * Math.pow(bloomT - 1, 3) + 1.1 * Math.pow(bloomT - 1, 2);
+            const scaleVal = Math.max(0.2, 0.25 + 0.75 * easeOutBack);
+            const opacityVal = Math.min(1, bloomT * 2.4);
+
+            bloomStage.style.left = `${anchorX}%`;
+            bloomStage.style.top = `${anchorY}%`;
+            bloomStage.style.opacity = opacityVal.toFixed(3);
+            bloomStage.style.transform = `translate(-50%, -50%) scale(${scaleVal.toFixed(3)})`;
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateFrame);
+          } else {
+            bloomStage.style.left = `${anchorX}%`;
+            bloomStage.style.top = `${anchorY}%`;
+            bloomStage.style.opacity = '1';
+            bloomStage.style.transform = 'translate(-50%, -50%) scale(1)';
+            bloomStage.style.pointerEvents = 'auto';
+            activeStep = targetStep;
+            isAnimating = false;
+
+            if (activeStep < moments.length - 1) {
+              nextBloomHintText.textContent = '위로 스와이프하여 다음 추억 열기';
+            } else {
+              nextBloomHintText.textContent = '마지막 추억입니다 · 누르면 처음으로';
+            }
+            nextBloomHintBtn.classList.remove('hidden');
+            nextBloomHintBtn.classList.add('flex');
+          }
+        }
+
+        requestAnimationFrame(animateFrame);
+      }
+
+      function triggerNextBloom() {
+        if (isAnimating) return;
+        if (activeStep < moments.length - 1) {
+          playTransitionToStep(activeStep + 1);
+        } else {
+          resetToInitialPrompt();
+        }
+      }
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let isTouchingPolaroid = false;
+
+      polaroidStackWrapper.addEventListener('touchstart', (e) => {
+        isTouchingPolaroid = true;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      polaroidStackWrapper.addEventListener('touchend', (e) => {
+        if (!isTouchingPolaroid) return;
+        isTouchingPolaroid = false;
+        const diffX = touchStartX - e.changedTouches[0].clientX;
+        const diffY = touchStartY - e.changedTouches[0].clientY;
+
+        if (Math.abs(diffX) > 28 && Math.abs(diffX) > Math.abs(diffY)) {
+          e.stopPropagation();
+          flipToNextPhoto(diffX > 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      polaroidStackWrapper.addEventListener('click', (e) => {
+        e.stopPropagation();
+        flipToNextPhoto(1);
+      });
+
+      timelineSec.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      timelineSec.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+        const diffX = touchStartX - touchEndX;
+        const diffY = touchStartY - touchEndY;
+
+        if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 32) {
+          return;
+        }
+
+        if (diffY > 32) {
+          triggerNextBloom();
+        } else if (diffY < -65 && activeStep <= 0 && !isAnimating) {
+          scrollToSection(7);
+        }
+      }, { passive: true });
+
+      let wheelCooldown = false;
+      timelineSec.addEventListener('wheel', (e) => {
+        const rect = timelineSec.getBoundingClientRect();
+        if (Math.abs(rect.top) > 30) return;
+
+        if (e.deltaY < -20) {
+          e.preventDefault();
+          if (!wheelCooldown && !isAnimating) {
+            wheelCooldown = true;
+            triggerNextBloom();
+            setTimeout(() => { wheelCooldown = false; }, 450);
+          }
+        } else if (e.deltaY > 30 && activeStep === -1 && !isAnimating) {
+          e.preventDefault();
+          scrollToSection(7);
+        }
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        const rect = timelineSec.getBoundingClientRect();
+        if (Math.abs(rect.top) > 30) return;
+        if (e.key === 'ArrowUp' || e.key === ' ') {
+          e.preventDefault();
+          triggerNextBloom();
+        }
+      });
+
+      promptEl.addEventListener('click', triggerNextBloom);
+      nextBloomHintBtn.addEventListener('click', triggerNextBloom);
+      resetTimelineBtn.addEventListener('click', resetToInitialPrompt);
+    }
+
+    // 6. 공유 링크 복사
     function copyShareLink() {
       const dummyInput = document.createElement('input');
       dummyInput.value = window.location.href;
@@ -950,6 +1754,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderContent();
       initScrollObserver();
+      initTimelineBloomInteraction();
     });
   </script>
 </body>
