@@ -1716,10 +1716,6 @@
       const isPC = vw >= 768;
 
       if (isPC) {
-        // [이전 크기 기록: card 820/720/610, secondCardPeekX 0.24]
-        // 사진 크기를 조금 더 키우고, 옆으로 나오는 뒷장은 조금 더 안쪽으로 조정
-        const pcCardWidthPx = vw >= 1440 ? 880 : (vw >= 1100 ? 770 : 650);
-        const pcCrystalSizePx = vw >= 1440 ? 1140 : (vw >= 1100 ? 1040 : 910);
         // 1번 방식: 화면 중앙(50%)을 기준으로 좌우 대칭 균형 유지
         const centerPct = 50;
         const offsetFromCenterPx = Math.min(460, Math.max(305, vw * 0.275));
@@ -1729,6 +1725,14 @@
         const rightStoryX = +(centerPct + offsetPct).toFixed(2);
         const rightCrystalX = +(centerPct + offsetPct).toFixed(2);
         const leftStoryX = +(centerPct - offsetPct).toFixed(2);
+
+        // 노트북 등 좁은 PC 화면에서도 왼쪽 사진 끝이 화면 밖으로 잘리지 않도록 안전 너비 계산
+        const leftAnchorPx = (leftCrystalX / 100) * vw;
+        const baseCardWidthPx = vw >= 1440 ? 880 : (vw >= 1100 ? 770 : 650);
+        const maxSafeCardWidthPx = Math.max(360, Math.round((leftAnchorPx - 28) * 2.15));
+        const pcCardWidthPx = Math.min(baseCardWidthPx, maxSafeCardWidthPx);
+        const pcCrystalSizePx = Math.round(pcCardWidthPx * 1.32);
+
         // 눈꽃(배경 결정) 중심은 그대로 두고, 사진 스택만 화면 중앙 쪽으로 이동시키는 오프셋 (px)
         const photoTowardCenterOffsetPx = Math.round(pcCardWidthPx * 0.09);
 
