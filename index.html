@@ -1682,22 +1682,27 @@
       const isPC = vw >= 768;
 
       if (isPC) {
-        // 1. PC에서는 폴라로이드 속 실제 사진 영역이 설명창보다 훨씬 크게 느껴지도록 액자 크기 대폭 확대
-        const pcCardWidthPx = vw >= 1440 ? 640 : (vw >= 1100 ? 570 : 490);
-        const pcCrystalSizePx = vw >= 1440 ? 1060 : (vw >= 1100 ? 960 : 840);
+        // [이전 크기 기록: card 640/570/490, crystal 1060/960/840]
+        // 1. PC에서는 폴라로이드 속 실제 사진 영역이 설명창보다 훨씬 크게 느껴지도록 액자 크기 추가 확대
+        const pcCardWidthPx = vw >= 1440 ? 710 : (vw >= 1100 ? 630 : 540);
+        const pcCrystalSizePx = vw >= 1440 ? 1140 : (vw >= 1100 ? 1040 : 910);
         // 커진 사진과 설명창이 서로 겹치지 않으면서도 화면 좌우를 시원하게 채우도록 오프셋 계산
-        const offsetFromCenterPx = Math.min(440, Math.max(290, vw * 0.265));
+        const offsetFromCenterPx = Math.min(460, Math.max(305, vw * 0.275));
         const offsetPct = (offsetFromCenterPx / vw) * 100;
 
         const leftCrystalX = +(50 - offsetPct).toFixed(2);
         const rightStoryX = +(50 + offsetPct).toFixed(2);
         const rightCrystalX = +(50 + offsetPct).toFixed(2);
         const leftStoryX = +(50 - offsetPct).toFixed(2);
+        // 눈꽃(배경 결정) 중심은 그대로 두고, 사진 스택만 화면 중앙 쪽으로 이동시키는 오프셋 (px)
+        const photoTowardCenterOffsetPx = Math.round(pcCardWidthPx * 0.11);
 
         // 2번째 장은 앞장과 자연스럽게 겹치며 은은하게 엿보이도록 34% 수준으로 축소 조정,
         // 3, 4, ..., n번째 뒷장들은 2번째 장 뒤로 종이 모서리가 살짝만 겹치도록 은은하게 정돈
         const secondCardPeekX = Math.round(pcCardWidthPx * 0.34);
         const subsequentStepX = 14;
+        // 오른쪽(side === 'right')에서 여러 장이 좌->우로 펼쳐질 때 뒷장이 화면 밖으로 나가지 않도록 왼쪽으로 더 당기는 보정값
+        const rightSideExtraLeftShiftPx = Math.round(secondCardPeekX * 0.72);
         const totalSlots = TIMELINE_MEMORIES.length;
         const anchors = Array.from({ length: totalSlots }, (_, idx) => (
           idx % 2 === 0
@@ -1711,11 +1716,13 @@
           cardWidth: `${pcCardWidthPx}px`,
           curveCenterPct: 50,
           curveAmpPct: offsetPct,
+          photoTowardCenterOffsetPx,
+          rightSideExtraLeftShiftPx,
           // 홀수(1,3,5...): 왼쪽 눈꽃·사진 / 오른쪽 설명창 | 짝수(2,4,6...): 오른쪽 눈꽃·사진 / 왼쪽 설명창
           anchors,
           getCardTransformForDepth: (depth, side) => {
-            // 왼쪽에 사진이 있으면 오른쪽(+1)으로, 오른쪽에 사진이 있으면 왼쪽(-1)으로 배치
-            const dir = side === 'right' ? -1 : 1;
+            // 왼쪽/오른쪽 위치와 무관하게 항상 좌→우(+1) 방향으로 뒷장이 펼쳐지도록 통일
+            const dir = 1;
             if (depth === 0) {
               return { x: 0, y: 0, rot: 0, scale: 1 };
             }
@@ -1734,8 +1741,9 @@
           }
         };
       } else {
+        // [이전 크기 기록: card min(305, max(225, vw * 0.65))]
         // 모바일 (< 768px): 모든 스마트폰(360px~430px+)에서 뒷장 모서리가 절대 잘리지 않도록 비례 클램핑
-        const clampedCardPx = Math.min(305, Math.max(225, vw * 0.65));
+        const clampedCardPx = Math.min(330, Math.max(245, vw * 0.71));
         const safePeekPx = Math.min(28, Math.max(18, vw * 0.056));
         const baseY = vh < 680 ? 41 : 44;
         const totalSlots = TIMELINE_MEMORIES.length;
@@ -1751,9 +1759,12 @@
           cardWidth: `${clampedCardPx}px`,
           curveCenterPct: 50,
           curveAmpPct: 6.5,
+          photoTowardCenterOffsetPx: Math.round(vw * 0.02),
+          rightSideExtraLeftShiftPx: Math.round(safePeekPx * 0.65),
           anchors,
           getCardTransformForDepth: (depth, side) => {
-            const dir = side === 'right' ? -1 : 1;
+            // 모바일에서도 좌→우(+1) 방향으로 통일
+            const dir = 1;
             if (depth === 0) return { x: 0, y: 0, rot: 0, scale: 1 };
             if (depth === 1) return { x: dir * safePeekPx, y: -11, rot: dir * 5.2, scale: 0.96 };
             const extraStep = depth - 1;
@@ -1850,6 +1861,21 @@
         if (stageEl) {
           stageEl.style.left = `${anchor.x}%`;
           stageEl.style.top = `${anchor.y}%`;
+        }
+        if (deckEl) {
+          // 사진 개수 확인: 오른쪽에서 여러 장이 나올 때는 뒷장(우측 돌출)이 화면 밖으로 잘리지 않도록 왼쪽으로 추가 이동
+          const activeMem = TIMELINE_MEMORIES[currentMemoryIndex];
+          const isSinglePhoto = activeMem && activeMem.images.length <= 1;
+          let towardCenterX = 0;
+
+          if (anchor.side === 'left') {
+            towardCenterX = cfg.photoTowardCenterOffsetPx;
+          } else {
+            towardCenterX = isSinglePhoto
+              ? -cfg.photoTowardCenterOffsetPx
+              : -(cfg.photoTowardCenterOffsetPx + cfg.rightSideExtraLeftShiftPx);
+          }
+          deckEl.style.transform = `translateX(${towardCenterX}px)`;
         }
         if (pcPanelEl) {
           pcPanelEl.style.left = `${anchor.storyX}%`;
@@ -1957,7 +1983,7 @@
       const memory = TIMELINE_MEMORIES[currentMemoryIndex];
       const cfg = getResponsiveTimelineConfig();
       const currentSide = cfg.anchors[currentMemoryIndex]?.side || 'left';
-      const dir = currentSide === 'right' ? -1 : 1;
+      const dir = 1; // 호버 시 부상 방향도 좌→우(+1)로 통일
       const totalPhotos = memory.images.length;
 
       // 뒤쪽 카드부터 앞쪽 카드 순서로 렌더링 (z-index 오름차순)
@@ -1993,12 +2019,12 @@
               transform: ${baseTransform};
             "
           >
-            <!-- 사진 영역 (비율 깨짐 없는 4:3 고정 프레임) -->
-            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EBF4FC]">
+            <!-- 사진 영역 (1920x1080 방송 캡처 비율에 맞춘 16:9 고정 프레임) -->
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#EBF4FC]">
               <img
                 src="${imgSrc}"
                 alt="${memory.title} (${photoIdx + 1}/${totalPhotos})"
-                onerror="this.src='https://placehold.co/800x600/DCEBFA/2D4561?text=2026+Memory'"
+                onerror="this.src='https://placehold.co/1920x1080/DCEBFA/2D4561?text=2026+Memory'"
                 class="w-full h-full object-cover pointer-events-none"
               />
               ${totalPhotos > 1 ? `
