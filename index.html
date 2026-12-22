@@ -2016,13 +2016,13 @@
             style="z-index: ${baseZ}; transform: ${baseTransform};"
             class="${isFront ? 'relative' : 'absolute inset-0'} ${isInteractiveCard ? 'cursor-pointer' : 'pointer-events-none'} polaroid-card-surface rounded-2xl p-2.5 sm:p-3.5"
           >
-            <!-- 사진 영역 (16:9 통일 프레임 + object-cover 깔끔한 채움) -->
-            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#EBF4FC]">
+            <!-- 사진 영역 (16:9 통일 프레임: 비율이 다른 사진은 세로 높이에 맞춰 잘림 없이 표시) -->
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#EBF4FC] flex items-center justify-center">
               <img
                 src="${imgSrc}"
                 alt="${memory.title} (${photoIdx + 1}/${totalPhotos})"
                 onerror="this.src='https://placehold.co/1920x1080/DCEBFA/2D4561?text=2026+Memory'"
-                class="w-full h-full object-cover pointer-events-none"
+                class="h-full w-auto max-w-full object-contain pointer-events-none"
               />
               ${totalPhotos > 1 ? `
                 <div class="absolute z-20 top-2.5 right-2.5 px-2.5 py-0.5 rounded-full ${isFront ? 'bg-[#2D4561]/75 text-white' : 'bg-white/95 text-[#2D4561] shadow-xs'} backdrop-blur-xs text-[11px] font-bold tracking-wider">
