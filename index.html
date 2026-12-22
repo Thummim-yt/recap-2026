@@ -1682,9 +1682,9 @@
       const isPC = vw >= 768;
 
       if (isPC) {
-        // [이전 크기 기록: card 640/570/490, crystal 1060/960/840]
-        // 1. PC에서는 폴라로이드 속 실제 사진 영역이 설명창보다 훨씬 크게 느껴지도록 액자 크기 추가 확대
-        const pcCardWidthPx = vw >= 1440 ? 710 : (vw >= 1100 ? 630 : 540);
+        // [이전 크기 기록: card 710/630/540, secondCardPeekX 0.34]
+        // 16:9 비율 전환으로 세로가 낮아진 만큼 사진첩을 더 시원하게 확대
+        const pcCardWidthPx = vw >= 1440 ? 820 : (vw >= 1100 ? 720 : 610);
         const pcCrystalSizePx = vw >= 1440 ? 1140 : (vw >= 1100 ? 1040 : 910);
         // 커진 사진과 설명창이 서로 겹치지 않으면서도 화면 좌우를 시원하게 채우도록 오프셋 계산
         const offsetFromCenterPx = Math.min(460, Math.max(305, vw * 0.275));
@@ -1695,12 +1695,11 @@
         const rightCrystalX = +(50 + offsetPct).toFixed(2);
         const leftStoryX = +(50 - offsetPct).toFixed(2);
         // 눈꽃(배경 결정) 중심은 그대로 두고, 사진 스택만 화면 중앙 쪽으로 이동시키는 오프셋 (px)
-        const photoTowardCenterOffsetPx = Math.round(pcCardWidthPx * 0.11);
+        const photoTowardCenterOffsetPx = Math.round(pcCardWidthPx * 0.09);
 
-        // 2번째 장은 앞장과 자연스럽게 겹치며 은은하게 엿보이도록 34% 수준으로 축소 조정,
-        // 3, 4, ..., n번째 뒷장들은 2번째 장 뒤로 종이 모서리가 살짝만 겹치도록 은은하게 정돈
-        const secondCardPeekX = Math.round(pcCardWidthPx * 0.34);
-        const subsequentStepX = 14;
+        // 16:9로 가로가 길어진 만큼 옆으로 빠져나오는 2번째 장을 더 안쪽(24%)으로 당겨 정돈
+        const secondCardPeekX = Math.round(pcCardWidthPx * 0.24);
+        const subsequentStepX = 12;
         // 오른쪽(side === 'right')에서 여러 장이 좌->우로 펼쳐질 때 뒷장이 화면 밖으로 나가지 않도록 왼쪽으로 더 당기는 보정값
         const rightSideExtraLeftShiftPx = Math.round(secondCardPeekX * 0.72);
         const totalSlots = TIMELINE_MEMORIES.length;
@@ -1741,10 +1740,10 @@
           }
         };
       } else {
-        // [이전 크기 기록: card min(305, max(225, vw * 0.65))]
-        // 모바일 (< 768px): 모든 스마트폰(360px~430px+)에서 뒷장 모서리가 절대 잘리지 않도록 비례 클램핑
-        const clampedCardPx = Math.min(330, Math.max(245, vw * 0.71));
-        const safePeekPx = Math.min(28, Math.max(18, vw * 0.056));
+        // [이전 크기 기록: card min(330, max(245, vw * 0.71)), safePeekPx vw * 0.056]
+        // 모바일 (< 768px): 16:9로 세로가 낮아진 만큼 사진 크기를 조금 더 키우고, 뒷장은 안쪽으로 당김
+        const clampedCardPx = Math.min(350, Math.max(265, vw * 0.76));
+        const safePeekPx = Math.min(24, Math.max(16, vw * 0.045));
         const baseY = vh < 680 ? 41 : 44;
         const totalSlots = TIMELINE_MEMORIES.length;
         const anchors = Array.from({ length: totalSlots }, (_, idx) => (
@@ -2010,22 +2009,20 @@
             data-photo-idx="${photoIdx}"
             data-base-z="${baseZ}"
             data-base-transform="${baseTransform}"
-            <!-- 사진 영역 (16:9 통일 프레임 + 블러 배경 + 원본 비율 유지) -->
+            data-hover-transform="${hoverTransform}"
+            onmouseenter="handleBackCardHover(this, true)"
+            onmouseleave="handleBackCardHover(this, false)"
+            onclick="handlePolaroidCardClick(event, ${stackDepth}, ${photoIdx})"
+            style="z-index: ${baseZ}; transform: ${baseTransform};"
+            class="${isFront ? 'relative' : 'absolute inset-0'} ${isInteractiveCard ? 'cursor-pointer' : 'pointer-events-none'} polaroid-card-surface rounded-2xl p-2.5 sm:p-3.5"
+          >
+            <!-- 사진 영역 (16:9 통일 프레임 + object-cover 깔끔한 채움) -->
             <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#EBF4FC]">
-              <!-- 여백을 자연스럽게 채우는 동일 이미지 블러 배경 -->
-              <img
-                src="${imgSrc}"
-                alt=""
-                aria-hidden="true"
-                onerror="this.style.display='none'"
-                class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-55 pointer-events-none select-none"
-              />
-              <!-- 실제 원본 비율을 잘림 없이 보여주는 메인 이미지 -->
               <img
                 src="${imgSrc}"
                 alt="${memory.title} (${photoIdx + 1}/${totalPhotos})"
                 onerror="this.src='https://placehold.co/1920x1080/DCEBFA/2D4561?text=2026+Memory'"
-                class="relative z-10 w-full h-full object-contain pointer-events-none"
+                class="w-full h-full object-cover pointer-events-none"
               />
               ${totalPhotos > 1 ? `
                 <div class="absolute z-20 top-2.5 right-2.5 px-2.5 py-0.5 rounded-full ${isFront ? 'bg-[#2D4561]/75 text-white' : 'bg-white/95 text-[#2D4561] shadow-xs'} backdrop-blur-xs text-[11px] font-bold tracking-wider">
