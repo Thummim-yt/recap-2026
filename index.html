@@ -212,7 +212,7 @@
 
     /* S자 흰 선 컨테이너 부드러운 하강 트랜지션 */
     #sCurveTrackGroup {
-      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 1.55s cubic-bezier(0.12, 0.9, 0.25, 1);
     }
   </style>
 </head>
@@ -1720,34 +1720,34 @@
         // 사진 크기를 조금 더 키우고, 옆으로 나오는 뒷장은 조금 더 안쪽으로 조정
         const pcCardWidthPx = vw >= 1440 ? 880 : (vw >= 1100 ? 770 : 650);
         const pcCrystalSizePx = vw >= 1440 ? 1140 : (vw >= 1100 ? 1040 : 910);
-        // 커진 사진과 설명창이 서로 겹치지 않으면서도 화면 좌우를 시원하게 채우도록 오프셋 계산
+        // 1번 방식: 화면 중앙(50%)을 기준으로 좌우 대칭 균형 유지
+        const centerPct = 50;
         const offsetFromCenterPx = Math.min(460, Math.max(305, vw * 0.275));
         const offsetPct = (offsetFromCenterPx / vw) * 100;
 
-        const leftCrystalX = +(50 - offsetPct).toFixed(2);
-        const rightStoryX = +(50 + offsetPct).toFixed(2);
-        const rightCrystalX = +(50 + offsetPct).toFixed(2);
-        const leftStoryX = +(50 - offsetPct).toFixed(2);
+        const leftCrystalX = +(centerPct - offsetPct).toFixed(2);
+        const rightStoryX = +(centerPct + offsetPct).toFixed(2);
+        const rightCrystalX = +(centerPct + offsetPct).toFixed(2);
+        const leftStoryX = +(centerPct - offsetPct).toFixed(2);
         // 눈꽃(배경 결정) 중심은 그대로 두고, 사진 스택만 화면 중앙 쪽으로 이동시키는 오프셋 (px)
         const photoTowardCenterOffsetPx = Math.round(pcCardWidthPx * 0.09);
 
-        // 옆으로 빠져나오는 2번째 장을 더 안쪽(19%)으로 당겨 정돈
-        const secondCardPeekX = Math.round(pcCardWidthPx * 0.19);
-        const subsequentStepX = 12;
+        // 2번째 장을 더 왼쪽(4.5%)으로 바짝 붙여 스트리머 아바타와 균형을 맞추고, 3번째 장부터는 그 뒤에 한 장처럼 겹침
+        const secondCardPeekX = Math.round(pcCardWidthPx * 0.045);
+        const adjustedRightStoryX = Math.max(66, Math.min(73, +(rightStoryX - 6.5).toFixed(2)));
         // 오른쪽(side === 'right')에서 여러 장이 좌->우로 펼쳐질 때 뒷장이 화면 밖으로 나가지 않도록 왼쪽으로 더 당기는 보정값
         const rightSideExtraLeftShiftPx = Math.round(secondCardPeekX * 0.72);
         const totalSlots = TIMELINE_MEMORIES.length;
-        const anchors = Array.from({ length: totalSlots }, (_, idx) => (
-          idx % 2 === 0
-            ? { x: leftCrystalX, y: 47, storyX: rightStoryX, side: 'left' }
-            : { x: rightCrystalX, y: 47, storyX: leftStoryX, side: 'right' }
+        // 1번 방식: 모든 추억의 눈꽃·사진이 왼쪽(leftCrystalX), 설명창이 더 왼쪽으로 당겨진 오른쪽(adjustedRightStoryX)에 고정
+        const anchors = Array.from({ length: totalSlots }, () => (
+          { x: leftCrystalX, y: 47, storyX: adjustedRightStoryX, side: 'left' }
         ));
 
         return {
           isPC: true,
           crystalSize: `${pcCrystalSizePx}px`,
           cardWidth: `${pcCardWidthPx}px`,
-          curveCenterPct: 50,
+          curveCenterPct: centerPct,
           curveAmpPct: offsetPct,
           photoTowardCenterOffsetPx,
           rightSideExtraLeftShiftPx,
@@ -1760,16 +1760,15 @@
               return { x: 0, y: 0, rot: 0, scale: 1 };
             }
             if (depth === 1) {
-              // 2번째 사진(depth=1): 과하지 않고 자연스럽게 옆으로 빼꼼 드러나는 비율
-              return { x: dir * secondCardPeekX, y: -12, rot: dir * 4.8, scale: 0.97 };
+              // 2번째 사진(depth=1): 더 안쪽으로 당겨 깔끔하게 빼꼼 드러나도록 조정
+              return { x: dir * secondCardPeekX, y: -12, rot: dir * 4.2, scale: 0.97 };
             }
-            // 3, 4, ..., n번째 사진(depth>=2): n-1번째 장 뒤로 은은한 종이 두께감만 느껴지게 정돈
-            const extraStep = depth - 1;
+            // 3번째 사진부터(depth>=2): 몇 장이든 2번째 장 바로 뒤에 한 장처럼 겹쳐 고정
             return {
-              x: dir * (secondCardPeekX + extraStep * subsequentStepX),
-              y: -12 - extraStep * 5,
-              rot: dir * (4.8 + extraStep * 1.1),
-              scale: Math.max(0.91, 0.97 - extraStep * 0.015)
+              x: dir * (secondCardPeekX + 8),
+              y: -16,
+              rot: dir * 5.0,
+              scale: 0.955
             };
           }
         };
@@ -1824,15 +1823,13 @@
       const amp = cfg.curveAmpPct * 10;       // 좌우 진폭
       const anchorY = (cfg.anchors[0]?.y || 47) * 10; // ~470
 
-      // stepIdx=0 일 때 첫 번째 왼쪽 꼭짓점이 정확히 anchorY에 오도록 연속 코사인 S자 곡선 생성
-      // y_base = anchorY + (k - 0.5) * S_CURVE_WAVE_PERIOD
-      // k=0 -> 왼쪽 꼭짓점 (cos(0) = +1 -> center - amp)
-      // k=1 -> 오른쪽 꼭짓점 (cos(PI) = -1 -> center + amp)
       let d = '';
       const totalSlots = TIMELINE_MEMORIES.length;
+      // PC: 한 추억마다 좌 -> 우 -> 좌 (2*k 주기)로 크게 S자를 그리며 내려옴
+      const waveMultiplier = cfg.isPC ? 2 : 1;
       const kStart = -1.6;
-      const kEnd = totalSlots + 0.8;
-      const totalSamples = Math.max(180, Math.round((kEnd - kStart) * 32));
+      const kEnd = totalSlots * waveMultiplier + 0.8;
+      const totalSamples = Math.max(220, Math.round((kEnd - kStart) * 32));
 
       for (let i = 0; i <= totalSamples; i++) {
         const k = kStart + ((kEnd - kStart) * i) / totalSamples;
@@ -1842,10 +1839,8 @@
       }
       pathEl.setAttribute('d', d);
 
-      // 현재 단계에 맞춰 S자 흰 선 자체를 아래쪽으로 부드럽게 이동 (내려간다는 느낌 연출)
-      // stepIdx가 증가할수록 트랙이 아래로 이동하여 다음 꼭짓점(k = stepIdx)이 anchorY 높이에 위치하도록 보정
       const activeStep = Math.max(0, stepIdx);
-      const translateY = -activeStep * S_CURVE_WAVE_PERIOD;
+      const translateY = -activeStep * S_CURVE_WAVE_PERIOD * waveMultiplier;
       groupEl.style.transform = `translateY(${translateY}px)`;
     }
 
@@ -1856,15 +1851,12 @@
       const ampPct = cfg.curveAmpPct;
       const targetAnchor = cfg.anchors[stepIdx];
 
-      // 이전 꼭짓점(stepIdx - 0.85)에서 출발하여 현재 꼭짓점(stepIdx)까지 S자 곡선 위상을 따라 하강
-      const kStart = stepIdx - 0.85;
-      const kEnd = stepIdx;
+      // PC: 우측으로 한 번 크게 휘어 지나간 뒤 왼쪽 꼭짓점(targetAnchor.x)에 착지!
+      const kEnd = cfg.isPC ? stepIdx * 2 : stepIdx;
+      const kStart = cfg.isPC ? kEnd - 1.7 : stepIdx - 0.85;
       const k = kStart + (kEnd - kStart) * t;
 
-      // S자 곡선 방정식과 100% 동일한 X좌표 (%)
       const xPct = centerPct - ampPct * Math.cos(Math.PI * k);
-
-      // 화면 상단 진입부에서 착지 높이(targetAnchor.y)까지 부드럽게 내려오는 Y좌표 (%)
       const startY = Math.max(6, targetAnchor.y - 40);
       const yPct = startY + (targetAnchor.y - startY) * t;
 
@@ -1896,7 +1888,6 @@
           stageEl.style.top = `${anchor.y}%`;
         }
         if (deckEl) {
-          // 사진 개수 확인: 오른쪽에서 여러 장이 나올 때는 뒷장(우측 돌출)이 화면 밖으로 잘리지 않도록 왼쪽으로 추가 이동
           const activeMem = TIMELINE_MEMORIES[currentMemoryIndex];
           const isSinglePhoto = activeMem && activeMem.images.length <= 1;
           let towardCenterX = 0;
@@ -1933,11 +1924,9 @@
       if (midEl) midEl.style.transform = `translateY(${midY}%)`;
       if (frontEl) frontEl.style.transform = `translateY(${frontY}%)`;
 
-      // 크리스마스 밤하늘 배경색 점진적 전환 (밝은 겨울 낮 하늘 -> 마지막 장 #282E6A)
       updateTimelineSkyGradient(ratio);
     }
 
-    // 진행 비율(0 ~ 1)에 따라 배경 그라데이션을 보간하여 마지막에 #282E6A로 완성
     function lerpColorHex(hexA, hexB, t) {
       const a = parseInt(hexA.slice(1), 16);
       const b = parseInt(hexB.slice(1), 16);
@@ -1954,16 +1943,12 @@
       const starsEl = document.getElementById('timelineStarsLayer');
       if (!sectionEl) return;
 
-      // 시작점: 기존 밝은 파스텔 하늘색 (#E8F3FC -> #DCEBFA -> #D0E4F8)
-      // 도착점(ratio === 1): 깊이감 있는 크리스마스 미드나잇 블루 (#1D2252 -> #242A61 -> #282E6A)
-      // 하단 메인 영역이 정확히 #282E6A에 안착하도록 보간
       const topColor = lerpColorHex('#E8F3FC', '#1E2354', ratio);
       const midColor = lerpColorHex('#DCEBFA', '#242A62', ratio);
       const botColor = lerpColorHex('#D0E4F8', '#282E6A', ratio);
 
       sectionEl.style.background = `linear-gradient(180deg, ${topColor} 0%, ${midColor} 45%, ${botColor} 100%)`;
 
-      // 밤하늘이 어두워질수록(40% 이상 진행 시) 은은한 크리스마스 별빛이 서서히 떠오름
       if (starsEl) {
         const starOpacity = ratio <= 0.25 ? 0 : Math.min(0.95, (ratio - 0.25) / 0.75);
         starsEl.style.opacity = starOpacity.toFixed(2);
@@ -2007,8 +1992,6 @@
     }
 
     // 부채꼴 폴라로이드 카드 스택 렌더링
-    // - 2번째 사진(depth=1)은 옆으로 넓게 빠져나와 사진 내용을 바로 볼 수 있고,
-    // - 3, 4, ..., n번째 사진(depth>=2)은 앞장 바로 뒤에 차분히 밀착 배치
     function renderPolaroidStack() {
       const mount = document.getElementById('polaroidCardsMount');
       if (!mount || currentMemoryIndex < 0) return;
@@ -2018,11 +2001,10 @@
       const currentSide = cfg.anchors[currentMemoryIndex]?.side || 'left';
       const totalPhotos = memory.images.length;
 
-      // 뒤쪽 카드부터 앞쪽 카드 순서로 렌더링 (z-index 오름차순)
       const renderOrder = [...currentPhotoOrder].reverse();
 
       mount.innerHTML = renderOrder.map((photoIdx, revPos) => {
-        const stackDepth = renderOrder.length - 1 - revPos; // 0: 맨 앞장, 1: 옆으로 빠져나온 바로 다음 장(클릭 가능), 2+: 뒤쪽 존재감만 보이는 장(클릭 불가)
+        const stackDepth = renderOrder.length - 1 - revPos;
         const offsetCfg = cfg.getCardTransformForDepth(stackDepth, currentSide);
         const isFront = stackDepth === 0;
         const isInteractiveCard = stackDepth === 0 || stackDepth === 1;
@@ -2040,7 +2022,6 @@
             style="z-index: ${baseZ}; transform: ${baseTransform};"
             class="${isFront ? 'relative' : 'absolute inset-0'} ${isInteractiveCard ? 'cursor-pointer' : 'pointer-events-none'} polaroid-card-surface rounded-2xl p-2.5 sm:p-3.5"
           >
-            <!-- 사진 영역 (16:9 통일 프레임: 비율이 다른 사진은 세로 높이에 맞춰 잘림 없이 표시) -->
             <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#EBF4FC] flex items-center justify-center">
               <img
                 src="${imgSrc}"
@@ -2055,7 +2036,6 @@
               ` : ''}
             </div>
 
-            <!-- 폴라로이드 하단 캡션 영역 -->
             <div class="mt-2.5 sm:mt-3 px-1 text-left">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="inline-block px-2 py-0.5 rounded-md bg-[#EBF4FC] text-[#4A7FB5] text-[10px] sm:text-xs font-extrabold">
@@ -2075,7 +2055,6 @@
                 ${memory.caption}
               </p>
 
-              <!-- 모바일용 다중 사진 도트 인디케이터 -->
               ${isFront && totalPhotos > 1 ? `
                 <div class="flex md:hidden items-center justify-center gap-1.5 mt-2">
                   ${memory.images.map((_, dotIdx) => `
@@ -2094,7 +2073,6 @@
       }
     }
 
-    // 카드 클릭 처리: 맨 앞장(0) 또는 바로 다음 장(1) 클릭 시 다음 장이 앞으로 오고 기존 앞장은 맨 뒤로 이동
     function handlePolaroidCardClick(e, stackDepth, clickedPhotoIdx) {
       e.stopPropagation();
       if (isFlippingCard || isFallingAnimation || currentMemoryIndex < 0) return;
@@ -2249,19 +2227,19 @@
       runnerEl.style.opacity = '1';
       if (outerMistEl) outerMistEl.style.opacity = '1';
 
-      const duration = 1250; // S자 흰 선 하강과 동일한 1.25초 동안 궤적 일치 낙하
+      const duration = 1550; // 처음에 빠르게 내려왔다가 착지 직전에 점점 느려지는 1.55초 감속 낙하
       const startTime = performance.now();
 
       function animateDrop(now) {
         const elapsed = now - startTime;
         const rawT = Math.min(1, elapsed / duration);
-        // S자 흰 선의 cubic-bezier(0.22, 1, 0.36, 1)와 보조를 맞춘 부드러운 감속 곡선
-        const easeT = 1 - Math.pow(1 - rawT, 2.35);
+        // 초반에 빠르게 출발해 점점 부드럽게 느려지는 감속(Ease-out) 곡선
+        const easeT = 1 - Math.pow(1 - rawT, 3.4);
 
         // 실제 S자 흰 점선 궤적 위의 (x%, y%) 좌표 추출
         const pt = getCurvePointForStep(nextIdx, easeT);
         const spinDeg = easeT * 240 * swingDir;
-        const scaleVal = 0.78 + Math.sin(easeT * Math.PI) * 0.32;
+        const scaleVal = 0.55 + easeT * 1.3; // 내려오면서 훨씬 더 큰 상태로 커짐 (0.55 -> 1.85)
 
         runnerEl.style.left = `${pt.x}%`;
         runnerEl.style.top = `${pt.y}%`;
