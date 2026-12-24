@@ -529,6 +529,7 @@
         badge: "최장 방송 제목 기록",
         date: "2026. 12. 18",
         title: "[1등 500NP] 님블뉴런님 저 시셀라 좋아하구요 다인 좋아합니다 디제이맥스 파트너 스트리머이며 이리 파트너 스트리머입니다 정말 열심히합니다 감사합니다 ʚ💙ɞ",
+        thumbnail: "./images/261118_삼국개전_썸네일.png", // <-- 이 줄 추가
         charCount: "공백 포함 90자",
         comment: "참고로 2위는 4월 22일 '[!굿즈] 랭크가 싫어 하지만 해야해  랭크가 싫어 하지만 해야해 랭크가 싫어  하지만 해야해  랭크가 싫어 하지만 해야해  랭크가 싫어 하지만 해야해 ʚ💙ɞ' 총 89자 입니다."
       },
@@ -1707,9 +1708,15 @@
             </span>
           </div>
 
-          <h3 class="text-xl sm:text-2xl font-black text-[#2D4561] leading-snug break-keep">
-            ${longDay.title}
-          </h3>
+          ${longDay.thumbnail ? `
+            <div class="w-full max-w-xl aspect-video rounded-2xl overflow-hidden border border-[#D4E6F9] shadow-sm bg-[#EBF4FC] flex items-center justify-center">
+              <img
+                src="${longDay.thumbnail}"
+                alt="${longDay.title}"
+                class="w-full h-full object-contain"
+              />
+            </div>
+          ` : ''}
 
           <div class="flex flex-col items-center gap-1 py-3 px-6 sm:px-8 rounded-2xl bg-[#F4F9FE] border border-[#D4E6F9] shadow-inner">
             <span class="text-xs font-bold text-[#647B93]">총 방송 진행 시간</span>
@@ -1720,10 +1727,6 @@
             <i data-lucide="trophy" class="w-4 h-4 text-[#558EC7]"></i>
             <span class="text-xs sm:text-sm font-black text-[#3B71A8]">${longDay.highlightTag.replace('🏆 ', '')}</span>
           </div>
-
-          <p class="w-full text-xs sm:text-sm text-[#647B93] border-t border-[#E6F0FA] pt-4 leading-relaxed break-keep">
-            “${longDay.comment}”
-          </p>
         </div>
       `;
 
