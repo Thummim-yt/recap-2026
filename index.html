@@ -541,7 +541,7 @@
         thumbnail: "./images/261118_삼국개전_썸네일.png", // <-- 이 줄 추가
         duration: "15시간 39분",
         highlightTag: "🏆 본대회 워독스 우승 달성",
-        comment: "고생 끝에 낙이 온다고 방송이 긴 만큼 보람도 있었죠."
+        comment: "고생 끝에 낙이 온다고 방송이 긴 만큼 보람도 있었죠. 삼국'개'전2 우승!"
       },
 
       // 8페이지: 방송에서 가장 오래 플레이한 게임 TOP 5
@@ -584,7 +584,7 @@
         date: "2026. 03. 27",
         title: "워들 탐정",
         youtubeUrl: "https://youtu.be/l4ozZSddJJY",
-        youtubeEmbedUrl: "https://youtu.be/embed/l4ozZSddJJY",
+        youtubeEmbedUrl: "https://youtube/embed/l4ozZSddJJY",
         duration: "6분 30초",
         comment: "아 이거 트루다(Ture을 쓰며). 나무위키에 등록했다가 이건 아니다 싶어 지운 비운의 게임입니다."
       },
@@ -1727,6 +1727,10 @@
             <i data-lucide="trophy" class="w-4 h-4 text-[#558EC7]"></i>
             <span class="text-xs sm:text-sm font-black text-[#3B71A8]">${longDay.highlightTag.replace('🏆 ', '')}</span>
           </div>
+
+          <p class="w-full text-xs sm:text-sm text-[#647B93] border-t border-[#E6F0FA] pt-4 leading-relaxed break-keep">
+           “${longDay.comment}”
+           </p>
         </div>
       `;
 
