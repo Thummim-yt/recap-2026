@@ -2243,7 +2243,7 @@
         const stackDepth = renderOrder.length - 1 - revPos;
         const offsetCfg = cfg.getCardTransformForDepth(stackDepth, currentSide);
         const isFront = stackDepth === 0;
-        const isInteractiveCard = stackDepth === 0 || stackDepth === 1;
+        const isInteractiveCard = stackDepth === 0;
         const baseZ = 30 - stackDepth * 4;
         const rawImg = memory.images[photoIdx];
         const imgSrc = typeof rawImg === 'string' ? rawImg : rawImg.src;
@@ -2284,10 +2284,11 @@
                 <span class="inline-block px-2 py-0.5 rounded-md bg-[#EBF4FC] text-[#4A7FB5] text-[10px] sm:text-xs font-extrabold">
                   ${memory.date}
                 </span>
-                ${totalPhotos > 1 && isInteractiveCard ? `
-                  <span class="inline-flex items-center gap-0.5 text-[10px] sm:text-xs font-bold text-[#689FD6]">
-                    <span>${isFront ? '탭하여 넘기기' : '클릭하여 앞으로'}</span>
-                    <i data-lucide="${isFront ? 'chevron-right' : 'arrow-up-left'}" class="w-3 h-3"></i>
+                ${totalPhotos > 1 && isFront ? `
+                  <span class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-[#689FD6]">
+                    <i data-lucide="chevron-left" class="w-3 h-3"></i>
+                    <span>좌우 클릭 이동</span>
+                    <i data-lucide="chevron-right" class="w-3 h-3"></i>
                   </span>
                 ` : ''}
               </div>
@@ -2319,12 +2320,13 @@
     function handlePolaroidCardClick(e, stackDepth, clickedPhotoIdx) {
       e.stopPropagation();
       if (isFlippingCard || isFallingAnimation || currentMemoryIndex < 0) return;
+      if (stackDepth !== 0) return;
 
-      if (stackDepth === 0) {
-        cyclePolaroidPhoto(1);
-      } else if (stackDepth === 1) {
-        promoteNextCardToFront(clickedPhotoIdx);
-      }
+      // 카드의 왼쪽 35% 영역을 누르면 이전 사진(-1), 나머지 오른쪽 영역을 누르면 다음 사진(+1)
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const direction = clickX < rect.width * 0.35 ? -1 : 1;
+      cyclePolaroidPhoto(direction);
     }
 
     function promoteNextCardToFront(targetPhotoIdx) {
@@ -2657,6 +2659,7 @@
           const dx = e.changedTouches[0].clientX - cardTouchStartX;
           const dy = e.changedTouches[0].clientY - cardTouchStartY;
 
+
           if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
             e.stopPropagation();
             cyclePolaroidPhoto(dx < 0 ? 1 : -1);
@@ -2665,10 +2668,11 @@
 
         deckEl.addEventListener('click', (e) => {
           e.stopPropagation();
-          cyclePolaroidPhoto(1);
+          const rect = deckEl.getBoundingClientRect();
+          const clickX = e.clientX - rect.left;
+          cyclePolaroidPhoto(clickX < rect.width * 0.35 ? -1 : 1);
         });
       }
-
       if (timelineSec) {
         let stageTouchStartY = 0;
         let stageTouchStartX = 0;
@@ -2729,7 +2733,7 @@
         }
       });
     }
-
+    
     // =========================================================================
     // 5. 공유 링크 복사 (iFrame 호환 execCommand 사용)
     // =========================================================================
